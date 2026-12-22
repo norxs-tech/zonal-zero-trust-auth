@@ -1,0 +1,216 @@
+# SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
+# norxs Technology LLC — zonal-zero-trust-authenticator
+# (c) 2026 norxs Technology LLC. All rights reserved.
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+
+jobs:
+  build-and-test:
+    name: Build and Test (${{ matrix.compiler }}, ASan + UBSan)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc-13
+            cxx: g++-13
+          - compiler: clang
+            cc: clang-18
+            cxx: clang++-18
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build ${{ matrix.cc }} ${{ matrix.cxx }}
+
+      - name: Configure
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DZZTA_BUILD_TESTS=ON \
+            -DZZTA_ENABLE_ASAN=ON \
+            -DZZTA_ENABLE_UBSAN=ON
+
+      - name: Build
+        run: cmake --build build --target zzta_tests
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --timeout 60
+
+  coverage:
+    name: Coverage (lines 90 %, branches 85 %)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++-13 gcovr
+
+      - name: Build and test with coverage
+        env:
+          CC: gcc-13
+          CXX: g++-13
+        run: |
+          cmake -B build-cov -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DZZTA_BUILD_TESTS=ON \
+            -DZZTA_ENABLE_COVERAGE=ON
+          cmake --build build-cov --target zzta_tests
+          ctest --test-dir build-cov --output-on-failure --timeout 60
+
+      - name: Report and limits
+        run: |
+          gcovr --root . \
+            --filter 'src/' --filter 'include/zzta/' \
+            --gcov-executable gcov-13 \
+            --exclude-unreachable-branches \
+            --print-summary \
+            --html-details build-cov/coverage.html \
+            --fail-under-line 90 \
+            --fail-under-branch 85 \
+            build-cov
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build-cov/coverage*
+          retention-days: 30
+
+  target-build:
+    name: Target Build (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: Cortex-A53
+            toolchain: cmake/Toolchain-A53.cmake
+            packages: g++-aarch64-linux-gnu
+            prefix: aarch64-linux-gnu
+          - target: Cortex-M7
+            toolchain: cmake/Toolchain-M7.cmake
+            packages: gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+            prefix: arm-none-eabi
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install cross compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends cmake ninja-build ${{ matrix.packages }}
+
+      - name: Build with and without the mock crypto provider
+        run: |
+          for production in OFF ON; do
+            cmake -B build-$production -G Ninja \
+              -DCMAKE_TOOLCHAIN_FILE=${{ matrix.toolchain }} \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_CXX_FLAGS="-Werror -fstack-usage" \
+              -DZZTA_BUILD_TESTS=OFF \
+              -DZZTA_PRODUCTION_BUILD=$production
+            cmake --build build-$production --target zzta_core
+            ${{ matrix.prefix }}-size -t build-$production/libzzta_core.a
+          done
+
+      - name: Production library does not contain the mock
+        run: |
+          if ${{ matrix.prefix }}-nm -C build-ON/libzzta_core.a | grep SoftwareCryptoProvider; then
+            echo "The mock crypto provider is part of the production library."
+            exit 1
+          fi
+
+      - name: Stack frames of at most 1024 bytes
+        run: |
+          files=$(find build-OFF build-ON -name '*.su')
+          test -n "$files"
+          cat $files | sort -t "$(printf '\t')" -k2,2 -rn | head -10
+          cat $files | awk -F'\t' '$2 > 1024 { print; bad = 1 } END { exit bad }'
+
+  static-analysis:
+    name: Static Analysis (clang-tidy, cppcheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends clang-tidy-18 cppcheck g++
+
+      - name: clang-tidy
+        run: |
+          for file in src/*.cpp; do
+            clang-tidy-18 --quiet "$file" -- -std=c++14 -Iinclude
+          done
+
+      - name: cppcheck
+        run: |
+          cppcheck \
+            --enable=all \
+            --std=c++14 \
+            --language=c++ \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            --suppress=checkersReport \
+            --error-exitcode=1 \
+            --inline-suppr \
+            -I include \
+            src/ include/
+
+  compliance-scan:
+    name: Pattern Scan and Supply Chain
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan for forbidden constructs
+        run: ./scripts/autosar_scan.sh
+
+      - name: File headers
+        run: |
+          bad=0
+          for f in $(find src include tests -name '*.cpp' -o -name '*.hpp'); do
+            for tag in 'SPDX-License-Identifier: LicenseRef-norxs-RI-1.0' '@file' '@brief' '@project' '@standards' 'norxs Technology LLC'; do
+              grep -q "$tag" "$f" || { echo "missing $tag: $f"; bad=1; }
+            done
+          done
+          exit $bad
+
+      - name: Bill of materials matches the source tree
+        run: python3 tools/generate_sbom.py --check
+
+      - name: Dependencies are pinned to a commit
+        run: |
+          test "$(grep -cE '^\s*GIT_TAG' CMakeLists.txt)" -gt 0
+          if grep -nE '^\s*GIT_TAG' CMakeLists.txt | grep -vE '\b[0-9a-f]{40}\b'; then exit 1; fi
+          if grep -rnE '^\s*(- )?uses:' .github/workflows | grep -vE '@[0-9a-f]{40}( |$)'; then exit 1; fi
