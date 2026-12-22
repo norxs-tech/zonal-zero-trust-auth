@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # =============================================================================
-# zzta-config.cmake — CMake Package Configuration for zonal-zero-trust-authenticator
+# zzta-config.cmake: CMake Package Configuration for zonal-zero-trust-authenticator
 #
 # Allows integrating projects to use:
 #   find_package(zzta 2.0.0 REQUIRED)

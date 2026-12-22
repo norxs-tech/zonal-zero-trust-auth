@@ -1,13 +1,11 @@
-# Traceability — norxs zonal-zero-trust-authenticator
+# Traceability: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-RTM-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.0
+**Project:** zonal-zero-trust-authenticator v2.0.1
 **Related:** ZZTA-TARA-001 · ZZTA-HARA-001 · ZZTA-VTR-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Threat → Code → Test
 
@@ -46,6 +44,4 @@ software component cannot comply with it on its own; it can contribute to a miti
 here against messages from unauthorised senders. Which entries of Annex 5 a vehicle
 project covers with it is decided in the assessment of that project.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

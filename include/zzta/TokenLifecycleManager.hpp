@@ -13,10 +13,10 @@
  *              any token older than kTokenLifetimeMs. The end of a session is reported
  *              through the RevocationCallback function pointer.
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -98,10 +98,10 @@ enum class TlmStatus : uint8_t
  *
  * @param client_id  The 64-bit identifier of the invalidated session.
  */
-using RevocationCallback = void (*)(const ClientId& client_id) /* noexcept — C++17 */;
+using RevocationCallback = void (*)(const ClientId& client_id) /* noexcept is part of the type from C++17 */;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TokenSlot — internal representation of one active session
+// TokenSlot: internal representation of one active session
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -128,10 +128,10 @@ struct TokenSlot
     std::array<uint8_t, 3U> reserved_{{0U, 0U, 0U}};
 };
 static_assert(sizeof(TokenSlot) <= 128U,
-    "TokenSlot exceeds 128 bytes — review field layout to meet MCU memory budget.");
+    "TokenSlot exceeds 128 bytes: review field layout to meet MCU memory budget.");
 
 // ─────────────────────────────────────────────────────────────────────────────
-// StaticCircularBuffer — zero-alloc, compile-time-capacity FIFO
+// StaticCircularBuffer: zero-alloc, compile-time-capacity FIFO
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -240,10 +240,10 @@ private:
  * and a StaticCircularBuffer with their order of registration. It provides four
  * core services:
  *
- *   1. RegisterToken()     — Admits a freshly authenticated session into the table.
- *   2. ValidateToken()     — Checks that a given client_id holds a live, non-expired session.
- *   3. RevokeToken()       — Immediately invalidates a specific session (e.g. IDS alert).
- *   4. EvaluateTokenExpiry() — Scheduled periodic scan; expires stale sessions.
+ *   1. RegisterToken(): Admits a freshly authenticated session into the table.
+ *   2. ValidateToken(): Checks that a given client_id holds a live, non-expired session.
+ *   3. RevokeToken(): Immediately invalidates a specific session (e.g. IDS alert).
+ *   4. EvaluateTokenExpiry(): Scheduled periodic scan; expires stale sessions.
  *
  * Threats covered: THREAT-04, THREAT-06, THREAT-08 and THREAT-09 in docs/TARA.md.
  */
@@ -262,7 +262,7 @@ public:
 
     ~TokenLifecycleManager() = default;
 
-    // Deleted copy / move — table owns active session key material.
+    // Deleted copy / move: table owns active session key material.
     TokenLifecycleManager(const TokenLifecycleManager&)            = delete;
     TokenLifecycleManager& operator=(const TokenLifecycleManager&) = delete;
     TokenLifecycleManager(TokenLifecycleManager&&)                 = delete;
@@ -326,7 +326,7 @@ public:
         bool            is_anomaly) noexcept;
 
     /**
-     * @brief Periodic scan function — must be called by a deterministic OS task
+     * @brief Periodic scan function, must be called by a deterministic OS task
      *        or a hardware timer ISR at a rate ≤ kTokenLifetimeMs / 2.
      *
      * Scans all active slots and revokes any token whose age exceeds

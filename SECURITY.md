@@ -10,8 +10,6 @@ The mapping to the requirements is in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 bill of materials in
 [`sbom/zonal-zero-trust-authenticator.spdx.json`](sbom/zonal-zero-trust-authenticator.spdx.json).
 
----
-
 ## Supported Versions
 
 | Version | Supported |
@@ -19,15 +17,13 @@ bill of materials in
 | 2.0.x   | Yes |
 | 1.0.x   | No. Please update: version 2.0.0 closes two ways to disturb sessions with forged frames, see [CHANGELOG.md](CHANGELOG.md) |
 
----
-
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability in this repository, please report it
-**privately** — do not open a public GitHub issue.
+**privately**. Please do not open a public issue.
 
 - **Email:** security@norxs.com (subject line: `[SECURITY] zonal-zero-trust-authenticator`)
-- **Web:** https://www.norxs.com/ — contact form (select security topic)
+- **Web:** https://www.norxs.com/, contact form (select security topic)
 
 Please include:
 
@@ -45,8 +41,6 @@ Please include:
 | Remediation plan or fix for confirmed issues | within 90 days, severity-dependent |
 | Coordinated disclosure | after fix is released, credit given unless anonymity requested |
 
----
-
 ## Scope Notes for This Reference Implementation
 
 This repository is a **reference implementation**. The following properties are known and
@@ -62,8 +56,6 @@ documented in the README under "Status and Limitations":
 A way to get the mock into a production build, to get a session without a valid signature,
 or to end the session of another node with forged frames is in scope and very welcome.
 
----
-
 ## Security Verification Applied to This Repository
 
 - AddressSanitizer and UndefinedBehaviorSanitizer on all 99 tests
@@ -73,6 +65,4 @@ or to end the session of another node with forged frames is in scope and very we
 - Threat analysis: [`docs/TARA.md`](docs/TARA.md) (ISO/SAE 21434, clause 15)
 - Threat-to-test traceability: [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md)
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # cmake/Toolchain-A53.cmake
-# norxs Technology LLC — zonal-zero-trust-authenticator
+# norxs Technology LLC: zonal-zero-trust-authenticator
 # Cross-compilation toolchain for ARM Cortex-A53 (AArch64) / QNX or Linux
 # (c) 2026 norxs Technology LLC. All rights reserved.
 

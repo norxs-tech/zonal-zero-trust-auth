@@ -1,4 +1,4 @@
-NOTICE — zonal-zero-trust-authenticator
+NOTICE: zonal-zero-trust-authenticator
 norxs Technology LLC | (c) 2026 | https://norxs.com
 
 ================================================================================
@@ -29,7 +29,7 @@ License   : BSD-3-Clause
 Copyright : Copyright 2008, Google Inc. All rights reserved.
 Usage     : Test framework for the zzta_tests executable. Fetched via CMake
             FetchContent only when ZZTA_BUILD_TESTS=ON and not cross-compiling.
-            TEST DEPENDENCY ONLY — no GoogleTest code is compiled into, linked
+            TEST DEPENDENCY ONLY, no GoogleTest code is compiled into, linked
             against, or distributed with the zzta_core production library.
 --------------------------------------------------------------------------------
 

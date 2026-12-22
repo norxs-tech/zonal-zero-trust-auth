@@ -1,13 +1,11 @@
-# Test Report — norxs zonal-zero-trust-authenticator
+# Test Report: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-VTR-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.0
+**Project:** zonal-zero-trust-authenticator v2.0.1
 **Related:** ZZTA-TARA-001 · ZZTA-HARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Environment
 
@@ -90,6 +88,4 @@ checked by reading the code. A test on the host cannot prove either of them.
 The version passes all checks above. It is a reference implementation; what is missing for
 a product is listed in the README under "Status and Limitations".
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

@@ -4,12 +4,10 @@ norxs Technology LLC
 
 Thank you for your interest in contributing. The rules below apply to every change.
 
----
-
 ## Coding Standard
 
 This project implements **AUTOSAR C++14**. Every contribution to `src/` and
-`include/` **must** comply with all of the following constraints — checked
+`include/` **must** comply with all of the following constraints, checked
 automatically by CI job `compliance-scan`:
 
 | Constraint | Requirement |
@@ -19,13 +17,11 @@ automatically by CI job `compliance-scan`:
 | `std::vector` / `std::map` / `std::string` | **0** occurrences |
 | `std::shared_ptr` / `std::unique_ptr` | **0** occurrences |
 | `std::mutex` / `lock_guard` | **0** occurrences |
-| Dynamic containers | **Forbidden** — use `std::array` with compile-time N |
-| Fixed-size buffers | **Required** — `constexpr std::size_t` for all sizes |
-| Error propagation | **Return codes only** — `CryptoStatus`, `SpdmStatus`, `TlmStatus` |
+| Dynamic containers | **Forbidden**, use `std::array` with compile-time N |
+| Fixed-size buffers | **Required**: `constexpr std::size_t` for all sizes |
+| Error propagation | **Return codes only**: `CryptoStatus`, `SpdmStatus`, `TlmStatus` |
 | `[[nodiscard]]` | **Required** on all functions returning a status code |
-| RTTI (`dynamic_cast`, `typeid`) | **Forbidden** — compile with `-fno-rtti` |
-
----
+| RTTI (`dynamic_cast`, `typeid`) | **Forbidden**: compile with `-fno-rtti` |
 
 ## Doxygen Header
 
@@ -37,17 +33,15 @@ norxs Doxygen header (verified by CI job `doxygen-check`):
 /**
  * =====================================================================================
  * @file        [filename.hpp or filename.cpp]
- * @brief       [One comprehensive paragraph, minimum 2 sentences.]
+ * @brief       [What the file does and what its user has to know]
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 ```
-
----
 
 ## Security & Safety Requirements
 
@@ -61,18 +55,16 @@ Before opening a pull request, confirm that:
    path from a function that holds a session key, nonce, or derived key in a
    local variable.
 
-3. **State transitions are guarded** — every FSM function begins with a state
-   check and returns an appropriate status code if the current state is illegal.
+3. **State transitions are checked.** Every function of a state machine begins with a
+   check of the state and returns a status code when the call is not permitted in it.
 
 4. **Loops are bounded** by a constant known at compile time.
 
-5. **The threat analysis is up to date** — if your change introduces a new data
-   flow or interface, extend `docs/TARA.md` and `docs/TRACEABILITY.md`.
+5. **The threat analysis is up to date.** A new data flow or interface needs an entry
+   in `docs/TARA.md` and `docs/TRACEABILITY.md`.
 
 6. **Frames that are not authenticated stay without effect** on sessions, slots and
    the anomaly count of another node.
-
----
 
 ## Commit Message Convention
 
@@ -84,8 +76,6 @@ Before opening a pull request, confirm that:
 
 Types: `feat` · `fix` · `docs` · `refactor` · `test` · `chore` · `style` · `perf`
 
----
-
 ## Pull Request Process
 
 1. Fork the repository and create a feature branch from `main`.
@@ -94,8 +84,6 @@ Types: `feat` · `fix` · `docs` · `refactor` · `test` · `chore` · `style` �
 4. Fill in every section of the PR template.
 5. At least one norxs-lab reviewer must approve before merge to `main`.
 
----
-
 ## Contact
 
 For questions about the safety or cybersecurity architecture, contact
@@ -103,6 +91,4 @@ For questions about the safety or cybersecurity architecture, contact
 
 Do **not** use GitHub Issues to report security vulnerabilities.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

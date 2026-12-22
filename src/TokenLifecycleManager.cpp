@@ -11,10 +11,10 @@
  *              counter per client locks it out after kMaxAnomalyCount anomalies
  *              reported within one power cycle (THREAT-08 in docs/TARA.md).
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -153,7 +153,7 @@ TlmStatus TokenLifecycleManager::ValidateToken(
     const uint64_t age_ms{current_time_ms - slot.issued_at_ms};
     if (age_ms > kTokenLifetimeMs)
     {
-        // Lazy expiry — the slot will also be caught by EvaluateTokenExpiry(),
+        // Lazy expiry, the slot will also be caught by EvaluateTokenExpiry(),
         // but we expire it immediately here to avoid returning a stale key.
         ZeroSlotSecrets(idx);
         slot.is_active = false;
@@ -211,7 +211,7 @@ TlmStatus TokenLifecycleManager::RevokeToken(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// EvaluateTokenExpiry — periodic session monitoring
+// EvaluateTokenExpiry: periodic session monitoring
 // ─────────────────────────────────────────────────────────────────────────────
 
 void TokenLifecycleManager::EvaluateTokenExpiry(uint64_t current_time_ms) noexcept
@@ -336,7 +336,7 @@ void TokenLifecycleManager::ZeroSlotSecrets(std::size_t idx) noexcept
 {
     TokenSlot& slot{session_table_[idx]};
 
-    // Volatile byte-write loop — prevents compiler dead-store elimination.
+    // Volatile byte-write loop: prevents compiler dead-store elimination.
     volatile uint8_t* key_p{slot.session_key.data()};
     for (std::size_t i{0U}; i < kSessionKeyLen; ++i) { key_p[i]   = 0U; }
 

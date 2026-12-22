@@ -16,7 +16,7 @@
  *              AUTOSAR SWS_SD, SOME/IP Protocol Specification AUTOSAR_PRS_SOMEIPProtocol
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -73,7 +73,7 @@ static constexpr uint16_t kSomeIpZztaServiceId{0xF0CAU};
 static constexpr uint16_t kSomeIpZztaInstanceId{0x0001U};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AdaptorStatus — return codes for all adaptor-level operations
+// AdaptorStatus, return codes for all adaptor-level operations
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -90,13 +90,13 @@ enum class AdaptorStatus : uint8_t
     kProtocolError     = 0x03U, ///< SPDM engine returned an error.
     kSessionError      = 0x04U, ///< TokenLifecycleManager returned an error.
     kInvalidFrame      = 0x05U, ///< Frame too short or malformed.
-    kNotAuthenticated  = 0x06U, ///< Payload rejected — session not active.
+    kNotAuthenticated  = 0x06U, ///< Payload rejected: session not active.
     kLockedOut         = 0x07U, ///< Client is permanently locked out.
     kInvalidParam      = 0x08U  ///< Null pointer or zero-length buffer.
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TransmitCallback — function pointer for sending frames back to zone nodes
+// TransmitCallback: function pointer for sending frames back to zone nodes
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -118,7 +118,7 @@ using TransmitCallback = void (*)(
     std::size_t     payload_len); // noexcept on fn-ptr typedefs requires C++17
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SlotState — internal per-zone-slot state
+// SlotState: internal per-zone-slot state
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -206,7 +206,7 @@ public:
 
     ~SomeIpAdaptor() = default;
 
-    // Copy / move: deleted — adaptor owns engine array and TLM state.
+    // Copy / move: deleted, adaptor owns engine array and TLM state.
     SomeIpAdaptor(const SomeIpAdaptor&)            = delete;
     SomeIpAdaptor& operator=(const SomeIpAdaptor&) = delete;
     SomeIpAdaptor(SomeIpAdaptor&&)                 = delete;
@@ -283,7 +283,7 @@ public:
     // ── Application-layer session gate ────────────────────────────────────────
 
     /**
-     * @brief Zero-trust session gate — called by the host stack for every inbound
+     * @brief Zero-trust session gate, called by the host stack for every inbound
      *        SOME/IP application frame before forwarding to the application layer.
      *
      * Returns kOk and optionally populates `key_out` with the active 256-bit
@@ -369,10 +369,10 @@ private:
 
     // ── Member variables ──────────────────────────────────────────────────────
 
-    /** @brief Pool of SPDM engine instances — one per zone node slot. */
+    /** @brief Pool of SPDM engine instances, one per zone node slot. */
     std::array<SpdmProtocolEngine, kMaxZoneSlots> engines_;
 
-    /** @brief Slot occupancy records — maps slot index to client_id. */
+    /** @brief Slot occupancy records: maps slot index to client_id. */
     std::array<ZoneSlotRecord, kMaxZoneSlots> slot_records_;
 
     /** @brief Shared session lifecycle manager for all zone slots. */

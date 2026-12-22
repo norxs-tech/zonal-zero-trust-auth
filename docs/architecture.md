@@ -1,12 +1,10 @@
-# Architecture — norxs zonal-zero-trust-authenticator
+# Architecture: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-ARCH-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.0
+**Project:** zonal-zero-trust-authenticator v2.0.1
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Design Principles
 
@@ -22,8 +20,6 @@
 Comparisons of identifiers run over the full length without early exit. Identifiers and
 public keys are not secret; the comparison that matters for THREAT-05 is the one inside
 the signature check, which belongs to the crypto provider of the integration.
-
----
 
 ## 2. Modules
 
@@ -109,8 +105,6 @@ Connects the modules to a SOME/IP stack. It owns eight engines and one
 The frame passes only when `IsSessionActive()` returns `kOk`. The stack of the
 integration has to call it; the adaptor does not see the application frames.
 
----
-
 ## 3. Frames
 
 Service ID `0xF0CA`, payload after the SOME/IP header. The length has to match exactly.
@@ -122,8 +116,6 @@ Service ID `0xF0CA`, payload after the SOME/IP header. The length has to match e
 | `0x0003` response | node → gateway | client_id (8), signature r ∥ s (64) | 72 |
 
 The names follow SPDM, the frames do not: this is not the message format of DSP0274.
-
----
 
 ## 4. Cryptography
 
@@ -147,8 +139,6 @@ session key  = HMAC-SHA-256(PRK, Info ∥ 0x01)
 - The protection of the payload with the session key (for example AES-256-GCM, with its
   own counter handling) belongs to the integration.
 
----
-
 ## 5. Memory
 
 Measured with GCC 12.2 for the Cortex-M7, `-Os`:
@@ -165,8 +155,6 @@ Measured with GCC 12.2 for the Cortex-M7, `-Os`:
 
 CI fails when a function of the Cortex-M7 build needs more than 1,024 bytes of stack.
 
----
-
 ## 6. Assumptions of Use
 
 | ID | Assumption |
@@ -179,8 +167,6 @@ CI fails when a function of the Cortex-M7 build needs more than 1,024 bytes of s
 | AoU-06 | The transmit and revocation callbacks return quickly and do not call back into the same object |
 | AoU-07 | The SOME/IP stack asks `IsSessionActive()` for every frame of a protected service and discards the frame unless the result is `kOk` |
 | AoU-08 | The network limits the rate per port and the source addresses per port, so that one node cannot send in the name of another without being noticed |
-
----
 
 ## 7. Integration Guide
 
@@ -248,6 +234,4 @@ void OnFrame(const zzta::ClientId& sender, uint16_t service, uint16_t method,
 `sender` comes from the network configuration (port, VLAN, address). The decryption with
 the key of this sender is what proves that the frame really comes from it.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

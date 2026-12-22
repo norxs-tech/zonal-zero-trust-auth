@@ -16,10 +16,10 @@
  *              byte-write loops on both session termination paths (Revoke and Reset),
  *              so that no key material stays in RAM (THREAT-04 in docs/TARA.md).
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -30,7 +30,7 @@
 namespace zzta {
 
 // Out-of-line definition required for ODR use of static constexpr member
-// (C++14 §9.4.2/3 — inline variable semantics not available until C++17)
+// (C++14 §9.4.2/3, inline variable semantics not available until C++17)
 constexpr std::array<uint8_t, 4U> SpdmProtocolEngine::kSupportedVersion;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ SpdmStatus SpdmProtocolEngine::ProcessAuthRequest(
     EccPublicKey dummy_key{};
     if (!FindPeerPublicKey(request.client_id, dummy_key))
     {
-        // Not in the known-peer table — silently drop.
+        // Not in the known-peer table, silently drop.
         return SpdmStatus::kSignatureInvalid;
     }
 
@@ -145,7 +145,7 @@ SpdmStatus SpdmProtocolEngine::ProcessAuthResponse(
     }
     if (id_diff != 0U)
     {
-        // Mismatch — this is a protocol-level anomaly; revoke immediately.
+        // Mismatch, this is a protocol-level anomaly; revoke immediately.
         Revoke();
         return SpdmStatus::kClientIdMismatch;
     }
@@ -175,7 +175,7 @@ SpdmStatus SpdmProtocolEngine::ProcessAuthResponse(
         crypto_pal_.VerifyEccSignature(challenge_digest, response.signature, peer_public_key)};
     if (verify_status != CryptoStatus::kOk)
     {
-        // Invalid signature — revoke session and force re-auth.
+        // Invalid signature: revoke session and force re-auth.
         Revoke();
         return (verify_status == CryptoStatus::kVerifyFailed)
             ? SpdmStatus::kSignatureInvalid
@@ -270,7 +270,7 @@ bool SpdmProtocolEngine::FindPeerPublicKey(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ComputeChallengeDigest — SHA-256(nonce ∥ client_id)
+// ComputeChallengeDigest: SHA-256(nonce ∥ client_id)
 // ─────────────────────────────────────────────────────────────────────────────
 
 CryptoStatus SpdmProtocolEngine::ComputeChallengeDigest(

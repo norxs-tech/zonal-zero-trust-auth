@@ -1,13 +1,11 @@
-# Threat Analysis and Risk Assessment — norxs zonal-zero-trust-authenticator
+# Threat Analysis and Risk Assessment: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-TARA-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
 **Method:** ISO/SAE 21434:2021, clause 15
 **Related:** ZZTA-HARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Scope
 
@@ -35,8 +33,6 @@ architecture.
 Can read and send frames on the zonal network, for example through a manipulated node or
 a tapped line. Does not have the private keys or the master secret unless a threat says so.
 
----
-
 ## 2. Threat Scenarios
 
 | ID | Threat | Assets | Impact | Feasibility | Treatment |
@@ -53,8 +49,6 @@ a tapped line. Does not have the private keys or the master secret unless a thre
 | **THREAT-10** | A node with a valid key pair acts in the name of another node | A-07, A-08 | severe | medium | reduce, CM-10 |
 | **THREAT-11** | An attacker answers a node in the place of the gateway | A-08 | major | medium | not covered, see section 4 |
 | **THREAT-12** | The master secret becomes known: all session keys can be computed from recorded handshakes | A-01, A-06, A-08 | severe | low | transfer, AoU-03, see section 4 |
-
----
 
 ## 3. Countermeasures
 
@@ -73,8 +67,6 @@ a tapped line. Does not have the private keys or the master secret unless a thre
 CM-05 of revision 1 is replaced by assumption AoU-01 ([architecture.md](architecture.md),
 section 6).
 
----
-
 ## 4. Residual Risk
 
 | Threat | Residual risk |
@@ -83,8 +75,6 @@ section 6).
 | THREAT-11 | The gateway does not authenticate itself. Without the master secret the attacker cannot compute the session key, so protected payload stays protected. A project that needs mutual authentication adds a signature of the gateway |
 | THREAT-12 | There is no forward secrecy. A project that needs it adds an ephemeral key exchange (ECDHE) and signs its public values |
 | THREAT-04 | The copy of the key that `IsSessionActive()` returns belongs to the caller, who has to erase it |
-
----
 
 ## 5. Cybersecurity Goals and Requirements
 
@@ -110,6 +100,4 @@ section 6).
 
 The tests for each threat are listed in [TRACEABILITY.md](TRACEABILITY.md).
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

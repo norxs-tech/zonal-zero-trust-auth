@@ -12,10 +12,10 @@
  *              SoftwareCryptoProvider is a deterministic mock for tests on the host.
  *              It is not declared in a production build (ZZTA_PRODUCTION_BUILD).
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -84,7 +84,7 @@ using ClientId = std::array<uint8_t, kClientIdLen>;
  * @brief Canonical return codes for all PAL operations.
  *
  * Every PAL function returns one of these values. Callers MUST check the
- * return code — unchecked status is a MISRA C++ Rule 0-1-7 violation.
+ * return code: unchecked status is a MISRA C++ Rule 0-1-7 violation.
  */
 enum class CryptoStatus : uint8_t
 {
@@ -97,7 +97,7 @@ enum class CryptoStatus : uint8_t
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CryptoPlatformInterface — Pure virtual PAL contract
+// CryptoPlatformInterface: Pure virtual PAL contract
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -208,7 +208,7 @@ public:
 #ifndef ZZTA_PRODUCTION_BUILD
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SoftwareCryptoProvider — Deterministic software mock
+// SoftwareCryptoProvider: Deterministic software mock
 // For tests on the host only.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -234,7 +234,7 @@ public:
 
     ~SoftwareCryptoProvider() override = default;
 
-    // Deleted copy/move — provider holds mutable PRNG state (AUTOSAR [A12-0-1])
+    // Deleted copy/move: provider holds mutable PRNG state (AUTOSAR [A12-0-1])
     SoftwareCryptoProvider(const SoftwareCryptoProvider&)            = delete;
     SoftwareCryptoProvider& operator=(const SoftwareCryptoProvider&) = delete;
     SoftwareCryptoProvider(SoftwareCryptoProvider&&)                 = delete;

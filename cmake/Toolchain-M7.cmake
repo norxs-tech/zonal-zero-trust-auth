@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # cmake/Toolchain-M7.cmake
-# norxs Technology LLC — zonal-zero-trust-authenticator
+# norxs Technology LLC: zonal-zero-trust-authenticator
 # Cross-compilation toolchain for ARM Cortex-M7 bare-metal (arm-none-eabi)
 # (c) 2026 norxs Technology LLC. All rights reserved.
 

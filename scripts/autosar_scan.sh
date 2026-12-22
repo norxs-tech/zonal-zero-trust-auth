@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # =============================================================================
-# scripts/autosar_scan.sh — scan for forbidden language constructs
+# scripts/autosar_scan.sh: scan for forbidden language constructs
 #
 # norxs Technology LLC | (c) 2026 | https://norxs.com
 #

@@ -10,10 +10,10 @@
  *              out when ZZTA_PRODUCTION_BUILD is on, and the guard below stops a
  *              build that compiles it anyway.
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -34,7 +34,7 @@ namespace zzta {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHA-256 constants (FIPS 180-4 §4.2.2)
-// Stored in .rodata — no heap, no stack-local init cost.
+// Stored in .rodata, no heap, no stack-local init cost.
 // ─────────────────────────────────────────────────────────────────────────────
 
 namespace {
@@ -104,7 +104,7 @@ static constexpr std::array<uint8_t, 33U> kMockEccPublicKey{{
 }};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Portable bit-rotation helpers (AUTOSAR C++14 [A4-7-1] — no UB shift)
+// Portable bit-rotation helpers (AUTOSAR C++14 [A4-7-1], no UB shift)
 // ─────────────────────────────────────────────────────────────────────────────
 
 inline uint32_t Rotr32(uint32_t x, uint32_t n) noexcept
@@ -131,7 +131,7 @@ inline void StoreBe32(uint8_t* p, uint32_t w) noexcept
 } // anonymous namespace
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SoftwareCryptoProvider — Constructor
+// SoftwareCryptoProvider: Constructor
 // ─────────────────────────────────────────────────────────────────────────────
 
 SoftwareCryptoProvider::SoftwareCryptoProvider(uint32_t seed) noexcept
@@ -140,7 +140,7 @@ SoftwareCryptoProvider::SoftwareCryptoProvider(uint32_t seed) noexcept
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LFSR — Galois-LFSR (32-bit, polynomial 0xB400'0000)
+// LFSR: Galois-LFSR (32-bit, polynomial 0xB400'0000)
 // ─────────────────────────────────────────────────────────────────────────────
 
 uint32_t SoftwareCryptoProvider::LfsrNext() noexcept
@@ -301,7 +301,7 @@ CryptoStatus SoftwareCryptoProvider::VerifyEccSignature(
     }
     if (key_diff != 0U)
     {
-        // Unknown public key — reject unconditionally.
+        // Unknown public key, reject unconditionally.
         return CryptoStatus::kVerifyFailed;
     }
 
@@ -334,7 +334,7 @@ CryptoStatus SoftwareCryptoProvider::VerifyEccSignature(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// DeriveSessionKey — HKDF-SHA-256 (RFC 5869)
+// DeriveSessionKey: HKDF-SHA-256 (RFC 5869)
 // ─────────────────────────────────────────────────────────────────────────────
 
 CryptoStatus SoftwareCryptoProvider::DeriveSessionKey(
@@ -386,7 +386,7 @@ CryptoStatus SoftwareCryptoProvider::DeriveSessionKey(
         std::array<uint8_t, 64U + kSha256DigestLen> outer_input{};
         std::memcpy(&outer_input[0],  opad_block.data(), 64U);
         // cppcheck-suppress containerOutOfBounds
-        // Justification: false positive — outer_input has size 64U +
+        // Justification: false positive, outer_input has size 64U +
         // kSha256DigestLen (96), so index 64 is in-bounds.
         std::memcpy(&outer_input[64U], inner_hash.data(), kSha256DigestLen);
 
@@ -396,8 +396,8 @@ CryptoStatus SoftwareCryptoProvider::DeriveSessionKey(
     // ── Step 2: Expand ───────────────────────────────────────────────────────
     // OKM = T(1) where T(1) = HMAC-SHA-256(PRK, "" ∥ info ∥ 0x01)
     // Since kSessionKeyLen == kSha256DigestLen (both 32 bytes), one HMAC block
-    // is sufficient — no loop needed.
-    // HMAC with PRK as key — T(1) expand: prev(0x00) ∥ info ∥ counter(0x01)
+    // is sufficient, no loop needed.
+    // First block of HKDF-Expand: T(1) = HMAC(PRK, info || 0x01)
     std::array<uint8_t, 64U> prk_ipad{};
     std::array<uint8_t, 64U> prk_opad{};
     std::memset(prk_ipad.data(), 0x36U, 64U);
@@ -421,7 +421,7 @@ CryptoStatus SoftwareCryptoProvider::DeriveSessionKey(
     std::array<uint8_t, 64U + kSha256DigestLen> expand_outer{};
     std::memcpy(&expand_outer[0],  prk_opad.data(), 64U);
     // cppcheck-suppress containerOutOfBounds
-    // Justification: false positive — expand_outer has size 64U +
+    // Justification: false positive, expand_outer has size 64U +
     // kSha256DigestLen (96), so index 64 is in-bounds.
     std::memcpy(&expand_outer[64U], t1_inner.data(), kSha256DigestLen);
 

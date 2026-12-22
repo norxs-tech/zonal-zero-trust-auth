@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # =============================================================================
-# CMakeLists.txt — zonal-zero-trust-authenticator
+# CMakeLists.txt: zonal-zero-trust-authenticator
 # norxs Technology LLC | (c) 2026 | https://norxs.com
 #
 # Supported targets:
-#   Host (x86-64 Linux/macOS) — CI, unit testing, SoftwareCryptoProvider
-#   ARM Cortex-A53 (QNX/Linux) — cmake -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-A53.cmake
-#   ARM Cortex-M7 (bare-metal) — cmake -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-M7.cmake
+#   Host (x86-64 Linux/macOS): CI, unit testing, SoftwareCryptoProvider
+#   ARM Cortex-A53 (QNX/Linux): cmake -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-A53.cmake
+#   ARM Cortex-M7 (bare-metal): cmake -DCMAKE_TOOLCHAIN_FILE=cmake/Toolchain-M7.cmake
 #
 # Usage:
 #   mkdir build && cd build
@@ -19,7 +19,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(zonal-zero-trust-authenticator
-    VERSION     2.0.0
+    VERSION     2.0.1
     DESCRIPTION "Authentication of zone ECUs at a zonal gateway, modelled on SPDM"
     LANGUAGES   CXX
 )
@@ -29,7 +29,7 @@ project(zonal-zero-trust-authenticator
 # ─────────────────────────────────────────────────────────────────────────────
 set(CMAKE_CXX_STANDARD          14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS        OFF)  # No GNU extensions — AUTOSAR [A1-1-1]
+set(CMAKE_CXX_EXTENSIONS        OFF)  # No GNU extensions (AUTOSAR A1-1-1)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Build options
@@ -80,7 +80,7 @@ if(ZZTA_ENABLE_COVERAGE AND NOT CMAKE_CROSSCOMPILING)
 endif()
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Core library — platform-agnostic, no OS / hardware dependency
+# Core library: platform-agnostic, no OS / hardware dependency
 # ─────────────────────────────────────────────────────────────────────────────
 add_library(zzta_core STATIC
     src/SpdmProtocolEngine.cpp
@@ -175,7 +175,7 @@ if(ZZTA_ENABLE_COVERAGE AND NOT CMAKE_CROSSCOMPILING)
                 --directory .
                 --output-file coverage/coverage.info
                 --no-external
-            # Filter out test file and gtest internals — production src only
+            # Filter out test file and gtest internals: production src only
             COMMAND ${LCOV_TOOL}
                 --remove coverage/coverage.info
                     "*/tests/*"
@@ -196,7 +196,7 @@ if(ZZTA_ENABLE_COVERAGE AND NOT CMAKE_CROSSCOMPILING)
             COMMENT "Generating the coverage report with lcov and genhtml"
             DEPENDS zzta_tests
         )
-        message(STATUS "Coverage target enabled — run: cmake --build . --target coverage")
+        message(STATUS "Coverage target enabled, run: cmake --build . --target coverage")
     else()
         message(WARNING "lcov/genhtml not found; coverage target unavailable.")
     endif()

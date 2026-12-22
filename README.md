@@ -8,101 +8,31 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 
 | | |
 |---|---|
-| **Version** | 2.0.0 · [Releases](https://github.com/norxs-tech/zonal-zero-trust-auth/releases) · [Changes](CHANGELOG.md) |
+| **Version** | 2.0.1 · [Releases](https://github.com/norxs-tech/zonal-zero-trust-auth/releases) · [Changes](CHANGELOG.md) |
 | **Language** | C++14, AUTOSAR C++14 guidelines |
 | **Target** | Cortex-A53 and Cortex-M7 |
 | **Designed for** | ISO/SAE 21434, UN R155, ISO 26262 (ASIL D) |
 | **Compliance** | [ISO/IEC 5230, ISO/IEC 18974 and NIST CSF](docs/COMPLIANCE.md) |
+| **Part of** | [Zonal E/E reference stack](https://www.norxs.com/capability/zonal#zonal-zero-trust-auth), www.norxs.com |
 | **Bill of materials** | [SPDX 2.3](sbom/zonal-zero-trust-authenticator.spdx.json) |
 | **License** | [norxs Reference Implementation License v1.0](LICENSE) |
 
----
+## Overview
 
-## What This Is
+A zonal gateway has to decide whether a zone ECU may take part in the vehicle network. A node
+proves with a signature over a random challenge that it holds its private key. It then gets a
+session of 30 seconds, which it renews by a new handshake. The gateway asks for every
+application frame whether the sender has a live session.
 
-A C++14 reference implementation of the software with which a zonal gateway decides
-whether a zone ECU may take part in the vehicle network. A node proves with a signature
-over a random challenge that it holds its private key. It then gets a session of 30
-seconds, which it renews by a new handshake. The gateway asks for every application frame
-whether the sender has a live session.
+The handshake is modelled on SPDM (DMTF DSP0274) and uses the frame format of this repository.
+The code has no heap allocation, no exceptions and no dependency on an operating system.
+Cryptography is behind an interface; the integration connects it to the hardware security
+engine of its controller.
 
-The handshake is modelled on SPDM (DMTF DSP0274) and uses the frame format of this
-repository. The code has no heap allocation, no exceptions and no dependency on an
-operating system. Cryptography is behind an interface; the integration connects it to the
-hardware security engine of its controller.
+What an integrator has to add for use in a product is
+listed under [Status and limitations](#status-and-limitations).
 
-It shows how we build this kind of software. It is not a production release; what an
-integrator has to add is listed under [Status and Limitations](#status-and-limitations).
-
----
-
-## System Architecture
-
-```
-┌──────────────────────────────────────────────────────────────────────────┐
-│  Zonal gateway (for example NXP S32G, Cortex-A53 or Cortex-M7)           │
-│                                                                          │
-│   SOME/IP stack of the integration                                       │
-│        │ offer · request · response · timer        ▲ challenge           │
-│        │ "may this frame pass?"                    │                     │
-│   ┌────▼───────────────────────────────────────────┴──────────────────┐  │
-│   │ SomeIpAdaptor           frame checks, one slot per known node     │  │
-│   └────┬───────────────────────────────────────────┬──────────────────┘  │
-│   ┌────▼──────────────────────────┐   ┌────────────▼──────────────────┐  │
-│   │ SpdmProtocolEngine  × 8       │   │ TokenLifecycleManager         │  │
-│   │ handshake, four states        │   │ sessions, lifetime, lockout   │  │
-│   └────┬──────────────────────────┘   └────────────┬──────────────────┘  │
-│        │ random number, SHA-256,                   │ callback at the     │
-│        │ signature check, key derivation           ▼ end of a session    │
-│   ┌────▼──────────────────────────┐                                      │
-│   │ CryptoPlatformInterface       │  implemented by the integration      │
-│   └───────────────────────────────┘  (tests: SoftwareCryptoProvider)     │
-└──────────────────────────────────────────────────────────────────────────┘
-          ▲ SOME/IP over 100/1000BASE-T1
-   Zone nodes, each with its own P-256 key pair
-```
-
----
-
-## Module Inventory
-
-| Module | File(s) | Purpose |
-|--------|---------|---------|
-| **SomeIpAdaptor** | `SomeIpAdaptor.hpp/cpp` | Hooks for the SOME/IP stack: offer, request, response, timer, session check. Checks the frame length, gives slots to nodes of the peer table only, counts refused responses |
-| **SpdmProtocolEngine** | `SpdmProtocolEngine.hpp/cpp` | Handshake of one node as a state machine with four states |
-| **TokenLifecycleManager** | `TokenLifecycleManager.hpp/cpp` | Up to 8 sessions: registration, renewal in place, expiry, revocation, lockout after reported anomalies |
-| **CryptoPlatformInterface** | `CryptoPlatformInterface.hpp/cpp` | Interface for random numbers, SHA-256, ECDSA P-256 verification and HKDF; contains the mock for the tests |
-| **ZztaVersion** | `ZztaVersion.hpp` | Version constants |
-
----
-
-## Handshake
-
-```
-Zone node                                      Zonal gateway
-    │  request (client_id, version)                  │
-    ├───────────────────────────────────────────────►│  known node? then a random
-    │                                challenge (32 B)│  number of 256 bit
-    │◄───────────────────────────────────────────────┤
-    │  signature = ECDSA-P256 over                   │
-    │  SHA-256(challenge ∥ client_id)                │
-    │  response (client_id, signature)               │
-    ├───────────────────────────────────────────────►│  verify with the public key
-    │                                                │  of the peer table
-    │                                                │  session key = HKDF-SHA-256,
-    │                                                │  session valid for 30 s
-```
-
-| Property | Behaviour |
-|---|---|
-| Lost challenge | The node repeats its request and gets the same challenge again |
-| Renewal | A new handshake during a session; the old key is valid until the new one is registered |
-| Forged response | Ends at most the handshake in progress; a live session goes on |
-| Invented offers | Get no slot, because the identifier is not in the peer table |
-| Lockout | After 3 anomalies that the integration reports, for example from an IDS; until the next power cycle. Failed handshakes are counted for diagnosis and do not lock a node out, since anybody could send them in its name |
-| End of a session | Key and nonce are overwritten through `volatile` pointers, then the callback runs |
-
----
+![Structure of the authenticator: adaptor, handshake engine, session manager and crypto interface](docs/img/structure.svg)
 
 ## Verification
 
@@ -115,12 +45,44 @@ Zone node                                      Zonal gateway
 | Cortex-M7, GCC 12.2, `-Os` | 8,060 bytes without crypto provider; largest stack frame 192 bytes |
 | Pattern scan: exceptions, heap allocation, dynamic containers, mutexes | 0 occurrences |
 
-Details: [docs/TEST_REPORT.md](docs/TEST_REPORT.md), from threat to test:
-[docs/TRACEABILITY.md](docs/TRACEABILITY.md)
+Method and full results: [test report](docs/TEST_REPORT.md). From threat to test:
+[traceability](docs/TRACEABILITY.md).
 
----
+## Handshake
 
-## Status and Limitations
+```mermaid
+sequenceDiagram
+    participant N as Zone node
+    participant G as Zonal gateway
+    N->>G: request (client_id, version)
+    Note right of G: node in the peer table?
+    G->>N: challenge, 256 bit random number
+    Note left of N: ECDSA P-256 over<br/>SHA-256(challenge, client_id)
+    N->>G: response (client_id, signature)
+    Note right of G: verify with the public key of the peer table,<br/>derive the session key with HKDF-SHA-256
+    Note over N,G: session valid for 30 s
+```
+
+| Property | Behaviour |
+|---|---|
+| Lost challenge | The node repeats its request and gets the same challenge again |
+| Renewal | A new handshake during a session; the old key is valid until the new one is registered |
+| Forged response | Ends at most the handshake in progress; a live session goes on |
+| Invented offers | Get no slot, because the identifier is not in the peer table |
+| Lockout | After 3 anomalies that the integration reports, for example from an IDS; until the next power cycle. Failed handshakes are counted for diagnosis and do not lock a node out, since anybody could send them in its name |
+| End of a session | Key and nonce are overwritten through `volatile` pointers, then the callback runs |
+
+## Modules
+
+| Module | File(s) | Purpose |
+|--------|---------|---------|
+| **SomeIpAdaptor** | `SomeIpAdaptor.hpp/cpp` | Hooks for the SOME/IP stack: offer, request, response, timer, session check. Checks the frame length, gives slots to nodes of the peer table only, counts refused responses |
+| **SpdmProtocolEngine** | `SpdmProtocolEngine.hpp/cpp` | Handshake of one node as a state machine with four states |
+| **TokenLifecycleManager** | `TokenLifecycleManager.hpp/cpp` | Up to 8 sessions: registration, renewal in place, expiry, revocation, lockout after reported anomalies |
+| **CryptoPlatformInterface** | `CryptoPlatformInterface.hpp/cpp` | Interface for random numbers, SHA-256, ECDSA P-256 verification and HKDF; contains the mock for the tests |
+| **ZztaVersion** | `ZztaVersion.hpp` | Version constants |
+
+## Status and limitations
 
 - **Frame format.** The frames are those of this repository. They are not compatible with
   the messages of DSP0274; capability negotiation, certificate retrieval, measurements
@@ -148,9 +110,7 @@ Details: [docs/TEST_REPORT.md](docs/TEST_REPORT.md), from threat to test:
   not replace the analyses of a vehicle project. There is no safety case and no
   certification for this code.
 
----
-
-## Build Instructions
+## Build and test
 
 Requirements: CMake 3.20 or later, a C++14 compiler (CI uses GCC 13 and Clang 18), Ninja
 or Make. The tests fetch GoogleTest at a pinned commit.
@@ -187,9 +147,7 @@ cmake --build build-m7 --target zzta_core
 python3 tools/generate_sbom.py --check
 ```
 
----
-
-## Integration in Short
+## Integration
 
 ```cpp
 class HsmProvider final : public zzta::CryptoPlatformInterface { /* four functions */ };
@@ -205,76 +163,48 @@ zzta::SomeIpAdaptor   gate{crypto, kPeerTable.data(), kPeerTable.size(), &SendTo
 // application frame, before passing on  →  gate.IsSessionActive(client_id, now_ms, &key)
 ```
 
-The full guide is in [docs/architecture.md](docs/architecture.md), section 7.
+The full guide is in the [architecture document](docs/architecture.md), section 7.
 
----
+## Documentation
 
-## Repository Structure
+| Document | Content |
+|---|---|
+| [Architecture](docs/architecture.md) | Structure, protocol, memory, integration |
+| [Threat analysis](docs/TARA.md) | ISO/SAE 21434, clause 15 |
+| [Hazard analysis](docs/HARA_zonal_zero_trust.md) | ISO 26262-3 |
+| [Traceability](docs/TRACEABILITY.md) | Threat, code and test |
+| [Test report](docs/TEST_REPORT.md) | Tests, coverage, static analysis |
+| [Compliance](docs/COMPLIANCE.md) | ISO/IEC 5230, ISO/IEC 18974, NIST CSF 2.0 |
+| [Changelog](CHANGELOG.md) | Changes of every version |
 
+## Releases
+
+Every release is built by GitHub Actions from a tagged commit whose checks have passed. It
+contains the source archive, the bill of materials, SHA-256 checksums and a signed attestation
+of its origin. To check a download:
+
+```bash
+sha256sum --check SHA256SUMS
+gh attestation verify zonal-zero-trust-auth-2.0.1.tar.gz --repo norxs-tech/zonal-zero-trust-auth
 ```
-zonal-zero-trust-auth/
-├── include/zzta/            Interfaces of the five modules
-├── src/                     Implementation
-├── tests/test_zzta_core.cpp 99 test cases in 7 suites
-├── docs/
-│   ├── architecture.md      Structure, protocol, memory, integration
-│   ├── TARA.md              Threat analysis (ISO/SAE 21434, clause 15)
-│   ├── HARA_zonal_zero_trust.md  Hazard analysis (ISO 26262-3)
-│   ├── TRACEABILITY.md      Threat → code → test
-│   ├── TEST_REPORT.md       Test, coverage and analysis results
-│   └── COMPLIANCE.md        ISO/IEC 5230, ISO/IEC 18974, NIST CSF
-├── cmake/                   Toolchain files and package configuration
-├── sbom/                    SPDX 2.3 bill of materials
-├── scripts/autosar_scan.sh  Scan for forbidden language constructs
-├── tools/generate_sbom.py   Writes and checks the bill of materials
-├── .github/                 CI, CodeQL, release, Dependabot, template
-├── CHANGELOG.md · CONTRIBUTING.md · SECURITY.md · NOTICE · LICENSE
-```
 
----
+## Support and security
 
-## Security
-
-Please report vulnerabilities in private, see [SECURITY.md](SECURITY.md). The library has
-no third-party dependency; GoogleTest is used by the tests only.
-
----
-
-## Support
-
-| Subject | Way |
-|---------|-----|
+| Subject | Contact |
+|---|---|
 | Question, defect, proposal | [Issues](https://github.com/norxs-tech/zonal-zero-trust-auth/issues) |
-| Vulnerability | In private to security@norxs.com, see [SECURITY.md](SECURITY.md) |
+| Vulnerability | security@norxs.com, in private. See [SECURITY.md](SECURITY.md) |
 | License, integration, work products | contact@norxs.com |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes the rules for changes.
 
----
+## License
 
-## License and Commercial Use
+[norxs Reference Implementation License v1.0](LICENSE). The source can be read and evaluated;
+use in a product requires a [commercial license](https://www.norxs.com/licensing).
 
-This reference implementation is published under the
-[norxs Reference Implementation License v1.0](LICENSE). Commercial use requires a separate license
-agreement, see [licensing](https://www.norxs.com/licensing).
+norxs supplies the license together with the work that a vehicle programme needs:
+connection to the hardware security engine, ISO/SAE 21434 and UN R155 work products, ISO 26262
+analyses (FMEA, FTA, DFA), integration and maintenance.
 
-norxs Technology LLC offers:
-
-- Source rights for use in products
-- Connection to the hardware security engine of the target controller
-- UN R155 / ISO/SAE 21434 cybersecurity work products
-- ISO 26262 safety work products (FMEA, FTA, DFA)
-- ASPICE process documentation
-- Long-term engineering support and maintenance
-
-**Contact:** [www.norxs.com](https://www.norxs.com/) · contact@norxs.com
-
----
-
-## Standards
-
-AUTOSAR C++14 · ISO/SAE 21434 · UN R155 · ISO 26262 · FIPS 180-4 · FIPS 186-5 · RFC 5869 · SPDX 2.3
-
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

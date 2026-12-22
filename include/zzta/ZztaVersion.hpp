@@ -7,14 +7,14 @@
  *              AUTOSAR-style SW_MAJOR/SW_MINOR/SW_PATCH constants as well as
  *              a packed 32-bit version word and a human-readable version string,
  *              enabling integrating BSW layers to perform compatibility checks
- *              at startup per AUTOSAR SWS_BSWGeneral §7.3 (version checking).
+ *              at startup per AUTOSAR SWS_BSWGeneral (version checking).
  *              The component ID and vendor ID constants follow the AUTOSAR
  *              vendor/module numbering convention used by NXP S32 SDK BSW.
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO 26262 ASIL-D, AUTOSAR SWS_BSWGeneral
+ * @standards   AUTOSAR C++14, ISO 26262 ASIL D, AUTOSAR SWS_BSWGeneral
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -26,7 +26,7 @@
 namespace zzta {
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Vendor and module identification (AUTOSAR SWS_BSWGeneral §7.3.1)
+// Vendor and module identification (AUTOSAR SWS_BSWGeneral)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** @brief AUTOSAR vendor ID for norxs Technology LLC (private range: 0xF000–0xFFFE). */
@@ -36,11 +36,11 @@ static constexpr uint16_t kVendorId{0xF001U};
 static constexpr uint16_t kModuleId{0x0101U};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Software version numbers (Semantic Versioning 2.0 — semver.org)
+// Software version numbers (Semantic Versioning 2.0, semver.org)
 // INCREMENT RULES:
-//   MAJOR — breaking API change (new method signatures, removed types)
-//   MINOR — backward-compatible new features
-//   PATCH — backward-compatible bug fixes only
+//   MAJOR: breaking API change (new method signatures, removed types)
+//   MINOR: backward-compatible new features
+//   PATCH: backward-compatible bug fixes only
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** @brief Software major version. Breaking API change increments this. */
@@ -50,10 +50,10 @@ static constexpr uint8_t kSwMajorVersion{2U};
 static constexpr uint8_t kSwMinorVersion{0U};
 
 /** @brief Software patch version. Bug fixes only; no API change. */
-static constexpr uint8_t kSwPatchVersion{0U};
+static constexpr uint8_t kSwPatchVersion{1U};
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Packed version word — 0x00MMNNPP (Major.Minor.Patch in bytes 2-1-0)
+// Packed version word: 0x00MMNNPP (Major.Minor.Patch in bytes 2-1-0)
 // Enables single-register comparison in production diagnostics.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -78,12 +78,12 @@ static constexpr uint32_t kVersionWord{
 // Human-readable version string (NUL-terminated, .rodata)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** @brief NUL-terminated ASCII version string, e.g. "zzta/2.0.0". */
-static constexpr char kVersionString[] = "zzta/2.0.0";
+/** @brief NUL-terminated ASCII version string, e.g. "zzta/2.0.1". */
+static constexpr char kVersionString[] = "zzta/2.0.1";
 
 /** @brief Full component identification string including vendor. */
 static constexpr char kComponentString[] =
-    "norxs zonal-zero-trust-authenticator v2.0.0 "
+    "norxs zonal-zero-trust-authenticator v2.0.1 "
     "(c) 2026 norxs Technology LLC";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ static constexpr char kComponentString[] =
 //
 // Example usage in the crypto provider of an integration:
 //   #include "zzta/ZztaVersion.hpp"
-//   ZZTA_CHECK_VERSION(2, 0, 0)   // Asserts that ZZTA is exactly v2.0.0
+//   ZZTA_CHECK_VERSION(2, 0, 1)   // Asserts that ZZTA is exactly v2.0.1
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -115,7 +115,7 @@ static constexpr char kComponentString[] =
         " but found a different version. Update the ZZTA library or this check.")
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Static assertions — self-consistency checks
+// Static assertions: self-consistency checks
 // ─────────────────────────────────────────────────────────────────────────────
 
 static_assert(kVersionWord <= 0x00FFFFFFU,

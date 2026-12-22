@@ -10,11 +10,11 @@
  *              session alone. Frames are copied into local structures with
  *              std::memcpy, so there is no aliasing of the receive buffer.
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D,
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D,
  *              AUTOSAR SWS_SomeIpTp, AUTOSAR SWS_SD
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 

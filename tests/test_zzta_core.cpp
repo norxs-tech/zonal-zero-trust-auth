@@ -8,10 +8,10 @@
  *              eviction), the SOME/IP adaptor (including frames that anybody on the
  *              network can send) and the version constants.
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -838,18 +838,18 @@ TEST_F(SomeIpAdaptorTest, OnAuthResponse_BadSignature_ProtocolError) {
 class ZztaVersionTest : public ::testing::Test {};
 
 TEST_F(ZztaVersionTest, MajorMinorPatch_Correct) {
-    EXPECT_EQ(kSwMajorVersion,2U); EXPECT_EQ(kSwMinorVersion,0U); EXPECT_EQ(kSwPatchVersion,0U);
+    EXPECT_EQ(kSwMajorVersion,2U); EXPECT_EQ(kSwMinorVersion,0U); EXPECT_EQ(kSwPatchVersion,1U);
 }
 TEST_F(ZztaVersionTest, VersionWord_PackedCorrectly) {
-    EXPECT_EQ(kVersionWord,0x00020000U);
+    EXPECT_EQ(kVersionWord,0x00020001U);
 }
 TEST_F(ZztaVersionTest, VersionString_NonEmpty) {
     EXPECT_GT(sizeof(kVersionString),1U); EXPECT_NE(kVersionString[0],'\0');
 }
-ZZTA_CHECK_VERSION(2,0,0); // compile-time macro test
+ZZTA_CHECK_VERSION(2,0,1); // compile-time macro test
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 7. Integration — multi-slot concurrent sessions
+// 7. Integration: multi-slot concurrent sessions
 // ─────────────────────────────────────────────────────────────────────────────
 class IntegrationTest : public ::testing::Test {
 protected:

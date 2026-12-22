@@ -1,13 +1,11 @@
-# Hazard Analysis and Risk Assessment — norxs zonal-zero-trust-authenticator
+# Hazard Analysis and Risk Assessment: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-HARA-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
 **Method:** ISO 26262-3:2018, clause 6
 **Related:** ZZTA-TARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Scope
 
@@ -24,8 +22,6 @@ checks whether the assumed safety goals fit.
 | Expiry and revocation of sessions | Protection of the payload |
 | | Firmware of the zone nodes |
 
----
-
 ## 2. Hazardous Events
 
 The ASIL follows from Table 4 of ISO 26262-3:2018.
@@ -40,8 +36,6 @@ The ASIL follows from Table 4 of ISO 26262-3:2018.
 Key material that stays in RAM is a matter of confidentiality without a direct hazardous
 event. It is treated in the threat analysis (THREAT-04).
 
----
-
 ## 3. Assumed Safety Goals
 
 | ID | Safety goal | ASIL | Source |
@@ -49,8 +43,6 @@ event. It is treated in the threat analysis (THREAT-04).
 | **SG-01** | A node shall get a session only after its signature over the current challenge was verified | D | H-01 |
 | **SG-02** | A session shall not be usable after `kTokenLifetimeMs` (30 s) | A | H-02 |
 | **SG-03** | Frames that are not authenticated shall not end or prevent the session of another node | B | H-03 |
-
----
 
 ## 4. Functional Safety Requirements
 
@@ -68,14 +60,10 @@ event. It is treated in the threat analysis (THREAT-04).
 The loss of a session has to be a known state of the vehicle function: the integration
 reports it through the revocation callback, and the function degrades in a defined way.
 
----
-
 ## 5. Freedom from Interference
 
 The modules have no global mutable data and no shared static variables. They communicate
 through function arguments and return codes. Separation in memory (MMU on the Cortex-A53,
 MPU on the Cortex-M7) and in time is a matter of the integration.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

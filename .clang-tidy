@@ -1,6 +1,6 @@
 ---
 # =============================================================================
-# .clang-tidy — norxs zonal-zero-trust-authenticator
+# .clang-tidy: norxs zonal-zero-trust-authenticator
 # clang-tidy static analysis configuration aligned with AUTOSAR C++14.
 # Run via: cmake -DZZTA_ENABLE_CLANG_TIDY=ON  or  clang-tidy src/*.cpp
 # (c) 2026 norxs Technology LLC. All rights reserved.
@@ -42,7 +42,7 @@ Checks: >
 # The groups that find bugs are errors; the style groups are reported only.
 WarningsAsErrors: 'bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*'
 
-# Header filter — only analyse ZZTA headers, not gtest/system headers
+# Header filter, only analyse ZZTA headers, not gtest/system headers
 HeaderFilterRegex: "include/zzta/.*\\.hpp"
 
 # Format style
@@ -79,7 +79,7 @@ CheckOptions:
   # Cognitive complexity limit (AUTOSAR: functions should be comprehensible)
   - key:   readability-function-cognitive-complexity.Threshold
     value: "25"
-  # Magic numbers — allow common automotive constants
+  # Magic numbers: allow common automotive constants
   - key:   readability-magic-numbers.IgnoredFloatingPointValues
     value: "0.0;1.0;2.0"
   - key:   readability-magic-numbers.IgnoredIntegerValues

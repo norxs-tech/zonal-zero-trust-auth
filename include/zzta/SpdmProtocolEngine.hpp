@@ -15,10 +15,10 @@
  *              so kAuthenticated is reached through a verified signature only
  *              (THREAT-03 in docs/TARA.md).
  * @project     zonal-zero-trust-authenticator
- * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL-D
+ * @standards   AUTOSAR C++14, ISO/SAE 21434, UN R155, ISO 26262 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
- * @note        This is a reference implementation showcasing norxs's SOA architecture.
+ * @note        Reference implementation, see "Status and limitations" in README.md.
  * =====================================================================================
  */
 
@@ -59,7 +59,7 @@ struct SpdmAuthRequest
     std::array<uint8_t, 4U> version;  ///< Frame format version, {0x01, 0x10, 0x00, 0x00}.
 };
 static_assert(sizeof(SpdmAuthRequest) == kSpdmAuthRequestLen,
-    "SpdmAuthRequest layout mismatch — check padding.");
+    "SpdmAuthRequest layout mismatch: check padding.");
 
 /**
  * @brief Wire-format authentication response frame.
@@ -73,10 +73,10 @@ struct SpdmAuthResponse
     CryptoSignature signature; ///< ECC-P256 signature over SHA-256(nonce ∥ client_id).
 };
 static_assert(sizeof(SpdmAuthResponse) == kSpdmAuthResponseLen,
-    "SpdmAuthResponse layout mismatch — check padding.");
+    "SpdmAuthResponse layout mismatch: check padding.");
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Session result — returned by ProcessAuthResponse on success
+// Session result, returned by ProcessAuthResponse on success
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -116,7 +116,7 @@ enum class SpdmStatus : uint8_t
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Known peer public key table — stored in .rodata
+// Known peer public key table: stored in .rodata
 // Searched by client_id. Holds up to kMaxKnownPeers zone nodes.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -172,7 +172,7 @@ struct KnownPeerEntry
  *   - The Zonal Gateway instantiates one engine per authenticated zone node slot.
  *   - PAL operations are invoked through the CryptoPlatformInterface reference;
  *     no crypto code lives inside this class.
- *   - No virtual functions — final class, direct dispatch only.
+ *   - No virtual functions, final class, direct dispatch only.
  *
  * Not covered, see README "Status and Limitations": authentication of the gateway
  * towards the node, an ephemeral key exchange, and a signature over the transcript.
@@ -212,10 +212,10 @@ public:
 
     ~SpdmProtocolEngine() = default;
 
-    // Copy / move: deleted — engines own session state (AUTOSAR [A12-0-1]).
+    // Copy / move: deleted, engines own session state (AUTOSAR [A12-0-1]).
     SpdmProtocolEngine(const SpdmProtocolEngine&)            = delete;
     SpdmProtocolEngine& operator=(const SpdmProtocolEngine&) = delete;
-    // Move constructor is intentionally not deleted — required for
+    // Move constructor is intentionally not deleted: required for
     // std::array<SpdmProtocolEngine, N> aggregate initialisation in SomeIpAdaptor.
     // Move-constructing an engine produces a valid kUnauthenticated instance;
     // the source object is left in a safe (but indeterminate) state and must

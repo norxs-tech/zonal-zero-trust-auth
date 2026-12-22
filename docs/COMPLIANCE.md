@@ -1,14 +1,12 @@
-# Compliance Statement — OpenChain ISO/IEC 5230 · ISO/IEC 18974 · NIST CSF
+# Compliance Statement: OpenChain ISO/IEC 5230 · ISO/IEC 18974 · NIST CSF
 
 **Document ID:** ZZTA-CMP-001
-**Revision:** 2.0.0
+**Revision:** 2.0.1
 **Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.0
+**Project:** zonal-zero-trust-authenticator v2.0.1
 **Related:** ZZTA-VTR-001 (Test Report) · ZZTA-RTM-001 (Traceability) · ZZTA-TARA-001 (TARA)
 **Author:** norxs-lab
 **(c) 2026 norxs Technology LLC. All rights reserved.**
-
----
 
 ## 1. Purpose
 
@@ -17,25 +15,25 @@ norxs Technology LLC operates an open source program conformant with
 **OpenChain ISO/IEC 18974:2023** (open source security assurance), aligned
 with the **NIST Cybersecurity Framework**. This document maps each
 specification's key requirements to the concrete, verifiable artifacts in
-this repository — so a procurement or compliance reviewer can audit the
+this repository, so a procurement or compliance reviewer can audit the
 evidence without contacting norxs.
 
-## 2. OpenChain ISO/IEC 5230 — License Compliance Mapping
+## 2. OpenChain ISO/IEC 5230: License Compliance Mapping
 
 | ISO/IEC 5230 requirement | Repository Evidence |
 |-------------------|---------------------|
 | 3.1.1 Policy | norxs Open Source Policy (program level); per-repo summary in [`NOTICE`](../NOTICE) |
-| 3.2.1 Access (external inquiries) | Dedicated contact: contact@norxs.com, subject `[OSS-COMPLIANCE]` — published in [`NOTICE`](../NOTICE) and on https://www.norxs.com/ |
+| 3.2.1 Access (external inquiries) | Dedicated contact: contact@norxs.com, subject `[OSS-COMPLIANCE]`, published in [`NOTICE`](../NOTICE) and on https://www.norxs.com/ |
 | 3.3.1 Bill of materials | SPDX 2.3 SBOM: [`sbom/zonal-zero-trust-authenticator.spdx.json`](../sbom/zonal-zero-trust-authenticator.spdx.json), written by `tools/generate_sbom.py`; CI fails when it does not match the source tree |
-| 3.4.1 Compliance artifacts | [`LICENSE`](../LICENSE) (norxs RI v1.0), [`NOTICE`](../NOTICE) (component inventory + copyright notices), SBOM — all in-repo |
-| 3.1.5 License obligations | One third-party component (GoogleTest, BSD-3-Clause): build-time test dependency only, not redistributed, never linked into `zzta_core` — obligation analysis recorded in [`NOTICE`](../NOTICE) and the SBOM `TEST_DEPENDENCY_OF` relationship |
+| 3.4.1 Compliance artifacts | [`LICENSE`](../LICENSE) (norxs RI v1.0), [`NOTICE`](../NOTICE) (component inventory + copyright notices), SBOM, all in-repo |
+| 3.1.5 License obligations | One third-party component (GoogleTest, BSD-3-Clause): build-time test dependency only, not redistributed, never linked into `zzta_core`, obligation analysis recorded in [`NOTICE`](../NOTICE) and the SBOM `TEST_DEPENDENCY_OF` relationship |
 
 **License identification convention:** all repository content is
 `LicenseRef-norxs-RI-1.0` (declared in the SBOM's
 `hasExtractedLicensingInfos`); the production library has **zero** third-party
 code, which keeps the obligation surface empty by construction.
 
-## 3. OpenChain ISO/IEC 18974 — Security Assurance Mapping
+## 3. OpenChain ISO/IEC 18974: Security Assurance Mapping
 
 | ISO/IEC 18974 requirement | Repository Evidence |
 |--------------------|---------------------|
@@ -43,7 +41,7 @@ code, which keeps the obligation surface empty by construction.
 | 4.2.1 Access, 4.1.5 Standard practice implementation | [`SECURITY.md`](../SECURITY.md): private reporting channel, acknowledgement ≤ 2 business days, CVSS v3.1 triage ≤ 7 days, remediation ≤ 90 days, coordinated disclosure |
 | 4.3.1 Software bill of materials | SPDX SBOM with commit-hash-pinned dependency coordinates |
 | 4.3.2 Security assurance: detection of known vulnerabilities | Single test-only dependency (GoogleTest) pinned by **commit hash** in `CMakeLists.txt`; dependency review on every version change (PR template checklist); Dependabot keeps the workflow actions current |
-| 4.3.2 Security assurance: treatment before a release | Release gate: all CI jobs pass, including CodeQL, cppcheck, the tests with ASan and UBSan, and the pattern scan — see [`TEST_REPORT.md`](TEST_REPORT.md) |
+| 4.3.2 Security assurance: treatment before a release | Release gate: all CI jobs pass, including CodeQL, cppcheck, the tests with ASan and UBSan, and the pattern scan, see [`TEST_REPORT.md`](TEST_REPORT.md) |
 
 **Further evidence:** threat analysis ([`TARA.md`](TARA.md)) and traceability from threat to
 test ([`TRACEABILITY.md`](TRACEABILITY.md)).
@@ -76,6 +74,4 @@ test ([`TRACEABILITY.md`](TRACEABILITY.md)).
   dependencies, and the single test dependency is hash-pinned and reviewed on
   every bump.
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC
