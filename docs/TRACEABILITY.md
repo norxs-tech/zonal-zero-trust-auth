@@ -1,9 +1,9 @@
 # Traceability: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-RTM-001
-**Revision:** 2.0.1
-**Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.1
+**Revision:** 2.1.2
+**Date:** 2026-12-24
+**Project:** zonal-zero-trust-authenticator v2.1.2
 **Related:** ZZTA-TARA-001 · ZZTA-HARA-001 · ZZTA-VTR-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
 
@@ -34,7 +34,7 @@ residual risks in [TARA.md](TARA.md), section 4.
 | Frame too short, too long, or null pointer | `SomeIpAdaptorTest.OnAuthRequest_ShortFrame_InvalidFrame` · `OnAuthRequest_NullPayload_InvalidFrame` · `OnAuthResponse_ShortFrame_InvalidFrame` · `OnAuthResponse_NullPayload_InvalidFrame` · `LongFrames_InvalidFrame` |
 | Wrong version, unknown sender | `SomeIpAdaptorTest.OnAuthRequest_WrongVersion_ProtocolError` · `OnAuthRequest_UnknownPeer_ReturnsUnknownPeer` · `OnAuthResponse_UnknownPeer_ReturnsUnknownPeer` |
 | Missing transmit callback | `SomeIpAdaptorTest.OnAuthRequest_NoTransmitCallback_IsRefused` |
-| Identifier of zeros | `SomeIpAdaptorTest.OnPeerOffered_AllZeroId_InvalidParam` · `TokenLifecycleManagerTest.RegisterToken_AllZeroClientId_ReturnsInvalidParam` |
+| Identifier of zeros | `SomeIpAdaptorTest.OnPeerOffered_AllZeroId_InvalidParam` · `RevokeSession_AllZeroId_UnknownPeer` · `TokenLifecycleManagerTest.RegisterToken_AllZeroClientId_ReturnsInvalidParam` · `ReportsAboutAZeroId_CostNoSlot` |
 | Fault of the crypto provider | `FaultInjectionTest.RngFault_ProcessAuthRequest_ReturnsCryptoError` · `Sha256Fault_ProcessAuthResponse_ReturnsCryptoError` |
 
 ## 3. UN R155

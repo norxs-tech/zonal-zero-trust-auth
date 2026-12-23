@@ -3,7 +3,13 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.1.2] - 2026-12-24
+
+### Fixed
+
+- `RevokeToken()` and `RevokeSession()` refuse an all-zero client identifier. Before, three anomalies
+  reported for it locked an empty slot, and seven of the eight sessions remained until the next power
+  cycle.
 
 ### Added
 
@@ -12,6 +18,13 @@ All notable changes are listed here. The versions follow
   that refuses a client after a valid response.
 - `tools/check_mcdc.py` and the CI job `mcdc`: MC/DC with GCC 14, open decisions in
   `docs/COVERAGE_RECORD.md`.
+
+### Changed
+
+- Terms for contributions in `CONTRIBUTING.md`: norxs may also pass contributions on under other
+  terms, including those of a commercial license.
+- `NOTICE`: trademarks, and the rights of others that the license does not cover.
+- The release workflow can also be started by hand; it then creates the tag of the version.
 
 ## [2.0.1] - 2026-12-22
 

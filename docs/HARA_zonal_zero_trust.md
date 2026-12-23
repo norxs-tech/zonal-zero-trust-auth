@@ -1,8 +1,8 @@
 # Hazard Analysis and Risk Assessment: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-HARA-001
-**Revision:** 2.0.1
-**Date:** 2026-12-22
+**Revision:** 2.1.2
+**Date:** 2026-12-24
 **Method:** ISO 26262-3:2018, clause 6
 **Related:** ZZTA-TARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**

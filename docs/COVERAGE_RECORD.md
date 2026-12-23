@@ -3,10 +3,10 @@
 **Tools:** GCC 14, `-fcondition-coverage`, `tools/check_mcdc.py`
 **Scope:** `src/` and `include/zzta/`, unit tests on the host
 
-| Decisions | Version 2.0.1 | Now |
+| Decisions | Version 2.0.1 | Version 2.1.2 |
 |---|---:|---:|
 | With several conditions: conditions with MC/DC | 11 of 12 | **12 of 12** |
-| With one condition: true and false | 94 of 110 | **109 of 110** |
+| With one condition: true and false | 94 of 110 | **110 of 111** |
 
 CI runs the tool on every push. It fails if a condition is open that is not in the table below, and
 also if a decision of the table is complete.

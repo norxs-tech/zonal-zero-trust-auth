@@ -1,9 +1,9 @@
 # Test Report: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-VTR-001
-**Revision:** 2.0.1
-**Date:** 2026-12-23
-**Project:** zonal-zero-trust-authenticator v2.0.1
+**Revision:** 2.1.2
+**Date:** 2026-12-24
+**Project:** zonal-zero-trust-authenticator v2.1.2
 **Related:** ZZTA-TARA-001 · ZZTA-HARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
 
@@ -16,14 +16,14 @@ every push.
 
 ## 2. Tests
 
-**110 of 110 passed**, with AddressSanitizer and UndefinedBehaviorSanitizer, no reports.
+**112 of 112 passed**, with AddressSanitizer and UndefinedBehaviorSanitizer, no reports.
 
 | Suite | Cases | Content |
 |-------|------:|---------|
 | `SoftwareCryptoProviderTest` | 19 | SHA-256 against two example values of FIPS 180-4, HKDF against an independently computed value, invalid parameters, changed signature, wrong key |
 | `SpdmProtocolEngineTest` | 19 | States and transitions, version, unknown node, repeated request, wrong identifier, invalid signature, new handshake after reset |
-| `TokenLifecycleManagerTest` | 27 | Registration, renewal, expiry, clock running backwards, revocation, lockout, limit of the anomaly count, full table, ring buffer |
-| `SomeIpAdaptorTest` | 32 | Hooks, frame length, size of the peer table, forged offers and responses, lost challenge, replay, renewal without a gap, lockout after reported anomalies, faults in the tables |
+| `TokenLifecycleManagerTest` | 28 | Registration, renewal, expiry, clock running backwards, revocation, lockout, limit of the anomaly count, reports about an identifier of zeros, full table, ring buffer |
+| `SomeIpAdaptorTest` | 33 | Hooks, frame length, size of the peer table, forged offers and responses, lost challenge, replay, renewal without a gap, lockout after reported anomalies, faults in the tables |
 | `FaultInjectionTest` | 6 | Errors of the crypto provider in every step, node removed during the handshake, key no longer returned after revocation |
 | `ZztaVersionTest` | 3 | Version constants |
 | `IntegrationTest` | 4 | Two sessions, separate keys, separate revocation, full cycle with expiry |
@@ -42,17 +42,17 @@ gcovr over `src/` and `include/`, option `--exclude-unreachable-branches`; MC/DC
 
 | Metric | Measured | Limit in CI |
 |--------|---------:|-----:|
-| Lines | **99.8 %** (555 of 556) | 90 % |
-| Functions | **100 %** (62 of 62) | |
-| Branches | **99.6 %** (243 of 244) | 85 % |
+| Lines | **99.8 %** (559 of 560) | 90 % |
+| Functions | **100 %** (63 of 63) | |
+| Branches | **99.6 %** (245 of 246) | 85 % |
 | MC/DC, decisions with several conditions | **12 of 12** conditions | all |
-| Decisions with one condition, true and false | **109 of 110** | all but the listed one |
+| Decisions with one condition, true and false | **110 of 111** | all but the listed one |
 
 | File | Lines | Covered |
 |------|------:|--------:|
 | `src/CryptoPlatformInterface.cpp` | 131 | 131 |
 | `src/SpdmProtocolEngine.cpp` | 109 | 109 |
-| `src/TokenLifecycleManager.cpp` | 139 | 139 |
+| `src/TokenLifecycleManager.cpp` | 143 | 143 |
 | `src/SomeIpAdaptor.cpp` | 134 | 133 |
 | Headers | 43 | 43 |
 

@@ -1,9 +1,9 @@
 # Compliance Statement: OpenChain ISO/IEC 5230 · ISO/IEC 18974 · NIST CSF
 
 **Document ID:** ZZTA-CMP-001
-**Revision:** 2.0.1
-**Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.1
+**Revision:** 2.1.2
+**Date:** 2026-12-24
+**Project:** zonal-zero-trust-authenticator v2.1.2
 **Related:** ZZTA-VTR-001 (Test Report) · ZZTA-RTM-001 (Traceability) · ZZTA-TARA-001 (TARA)
 **Author:** norxs-lab
 **(c) 2026 norxs Technology LLC. All rights reserved.**

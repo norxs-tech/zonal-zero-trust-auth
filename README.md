@@ -8,7 +8,7 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 
 | | |
 |---|---|
-| **Version** | 2.0.1 · [Releases](https://github.com/norxs-tech/zonal-zero-trust-auth/releases) · [Changes](CHANGELOG.md) |
+| **Version** | 2.1.2 · [Releases](https://github.com/norxs-tech/zonal-zero-trust-auth/releases) · [Changes](CHANGELOG.md) |
 | **Language** | C++14, AUTOSAR C++14 guidelines |
 | **Target** | Cortex-A53 and Cortex-M7 |
 | **Designed for** | ISO/SAE 21434, UN R155, ISO 26262 (ASIL D) |
@@ -38,9 +38,9 @@ listed under [Status and limitations](#status-and-limitations).
 
 | Check | Result (host build) |
 |-------|--------|
-| Unit and integration tests (GoogleTest, ASan and UBSan) | **110 of 110 passed** |
+| Unit and integration tests (GoogleTest, ASan and UBSan) | **112 of 112 passed** |
 | Line / function / branch coverage | **99.8 % / 100 % / 99.6 %** (gcovr) |
-| MC/DC | **12 of 12** conditions in decisions with several conditions; of the decisions with one condition, 109 of 110 have been true and false. The [coverage record](docs/COVERAGE_RECORD.md) gives the reason for the other one |
+| MC/DC | **12 of 12** conditions in decisions with several conditions; of the decisions with one condition, 110 of 111 have been true and false. The [coverage record](docs/COVERAGE_RECORD.md) gives the reason for the other one |
 | SHA-256 and HKDF | example values of FIPS 180-4 and an independently computed HKDF value |
 | cppcheck (`--enable=all`) | 0 findings, 3 inline suppressions with reasons |
 | Cortex-M7, GCC 12.2, `-Os` | 8,060 bytes without crypto provider; largest stack frame 192 bytes |
@@ -186,7 +186,7 @@ of its origin. To check a download:
 
 ```bash
 sha256sum --check SHA256SUMS
-gh attestation verify zonal-zero-trust-auth-2.0.1.tar.gz --repo norxs-tech/zonal-zero-trust-auth
+gh attestation verify zonal-zero-trust-auth-2.1.2.tar.gz --repo norxs-tech/zonal-zero-trust-auth
 ```
 
 ## Support and security

@@ -1,8 +1,8 @@
 # Threat Analysis and Risk Assessment: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-TARA-001
-**Revision:** 2.0.1
-**Date:** 2026-12-22
+**Revision:** 2.1.2
+**Date:** 2026-12-24
 **Method:** ISO/SAE 21434:2021, clause 15
 **Related:** ZZTA-HARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**

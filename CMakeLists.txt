@@ -19,7 +19,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(zonal-zero-trust-authenticator
-    VERSION     2.0.1
+    VERSION     2.1.2
     DESCRIPTION "Authentication of zone ECUs at a zonal gateway, modelled on SPDM"
     LANGUAGES   CXX
 )

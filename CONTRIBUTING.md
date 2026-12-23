@@ -4,6 +4,18 @@ norxs Technology LLC
 
 Thank you for your interest in contributing. The rules below apply to every change.
 
+## License Agreement
+
+By submitting a pull request, you agree to two licenses for your contribution:
+
+1. Everybody receives it under the **norxs Reference Implementation License v1.0** (see `LICENSE`).
+2. norxs Technology LLC receives a perpetual, worldwide, irrevocable, royalty-free license to use,
+   modify, sublicense and distribute it under other terms as well, including those of a commercial
+   license.
+
+You keep the copyright. Submit your own work only. If your employer holds rights to the code you
+write, you need its permission first.
+
 ## Coding Standard
 
 This project implements **AUTOSAR C++14**. Every contribution to `src/` and

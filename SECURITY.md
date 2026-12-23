@@ -58,7 +58,7 @@ or to end the session of another node with forged frames is in scope and very we
 
 ## Security Verification Applied to This Repository
 
-- AddressSanitizer and UndefinedBehaviorSanitizer on all 99 tests
+- AddressSanitizer and UndefinedBehaviorSanitizer on all tests
 - CodeQL, cppcheck and clang-tidy (`bugprone`, `cert`, `clang-analyzer`) on every push
 - Scan for heap allocation, exceptions and dynamic containers
 - Actions of the workflows and GoogleTest pinned to a commit

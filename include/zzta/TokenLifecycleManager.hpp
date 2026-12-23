@@ -319,7 +319,8 @@ public:
      * @param[in] is_anomaly      True if this revocation is the result of a security
      *                            anomaly (triggers anomaly counter increment).
      * @return TlmStatus::kOk if the session was found and revoked.
-     *         TlmStatus::kNotFound if no session exists for client_id.
+     *         TlmStatus::kNotFound if no session exists for client_id, or if client_id
+     *         is all zeros. Such an identifier belongs to no client and is not counted.
      */
     [[nodiscard]] TlmStatus RevokeToken(
         const ClientId& client_id,
@@ -358,10 +359,16 @@ private:
     // ── Private helpers ───────────────────────────────────────────────────────
 
     /**
+     * @brief Returns true if every byte of @p client_id is zero, the mark of an empty slot.
+     * @param[in] client_id  Identifier to check. Every byte is read.
+     */
+    [[nodiscard]] static bool IsZeroId(const ClientId& client_id) noexcept;
+
+    /**
      * @brief Finds the table index for a given client_id, comparing the full length.
      * @param[in]  client_id  Target client identifier.
      * @param[out] idx_out    Index of the matching slot on success.
-     * @return true if found; false otherwise.
+     * @return true if found; false otherwise, and always for an all-zero identifier.
      */
     [[nodiscard]] bool FindSlotByClientId(
         const ClientId& client_id,

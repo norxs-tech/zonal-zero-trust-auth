@@ -578,6 +578,22 @@ TEST_F(TokenLifecycleManagerTest, AllSlotsLockedOut_ReturnsTableFull) {
     }
     EXPECT_EQ(tlm_.RegisterToken(MakeToken(kTestClientId2),kNow),TlmStatus::kTableFull);
 }
+TEST_F(TokenLifecycleManagerTest, ReportsAboutAZeroId_CostNoSlot) {
+    // An empty slot holds an identifier of zeros. A report about it must not lock the slot.
+    const ClientId z{};
+    for (uint8_t i{0U};i<kMaxAnomalyCount+1U;++i) { EXPECT_EQ(tlm_.RevokeToken(z,true),TlmStatus::kNotFound); }
+    EXPECT_EQ(tlm_.RevokeToken(z,false),TlmStatus::kNotFound);
+    EXPECT_FALSE(tlm_.IsLockedOut(z));
+    EXPECT_EQ(tlm_.ValidateToken(z,kNow),TlmStatus::kNotFound);
+    EXPECT_EQ(g_revoke_count,0U);
+    for (std::size_t i{0U};i<kMaxActiveSessions;++i) {
+        ClientId id{}; id[kClientIdLen-1U]=static_cast<uint8_t>(i+1U); // zeros except for the last byte
+        ASSERT_EQ(tlm_.RegisterToken(MakeToken(id),kNow),TlmStatus::kOk);
+        EXPECT_FALSE(tlm_.IsLockedOut(id));
+    }
+    EXPECT_EQ(tlm_.GetActiveSessionCount(),kMaxActiveSessions);
+    EXPECT_EQ(g_revoke_count,0U);
+}
 TEST_F(TokenLifecycleManagerTest, ClockRunningBackwards_EndsTheSession) {
     ASSERT_EQ(tlm_.RegisterToken(MakeToken(kTestClientId),kNow),TlmStatus::kOk);
     EXPECT_EQ(tlm_.ValidateToken(kTestClientId,kNow-1U),TlmStatus::kNotFound);
@@ -916,6 +932,13 @@ TEST_F(SomeIpAdaptorTest, ReportedAnomalies_LockTheNodeOut) {
     EXPECT_EQ(Request(kTestClientId),AdaptorStatus::kLockedOut);
     EXPECT_EQ(adaptor_.IsSessionActive(kTestClientId,kNow+10U),AdaptorStatus::kLockedOut);
 }
+TEST_F(SomeIpAdaptorTest, RevokeSession_AllZeroId_UnknownPeer) {
+    for (uint8_t i{0U};i<kMaxAnomalyCount;++i) {
+        EXPECT_EQ(adaptor_.RevokeSession(ClientId{},true),AdaptorStatus::kUnknownPeer);
+    }
+    Establish(kTestClientId,kNow);
+    EXPECT_EQ(adaptor_.IsSessionActive(kTestClientId,kNow),AdaptorStatus::kOk);
+}
 TEST_F(SomeIpAdaptorTest, OnAuthResponse_NullPayload_InvalidFrame) {
     EXPECT_EQ(adaptor_.OnAuthResponse(nullptr,sizeof(SpdmAuthResponse),kNow),
               AdaptorStatus::kInvalidFrame);
@@ -1007,15 +1030,15 @@ TEST_F(SomeIpAdaptorTest, CountOfFailedHandshakes_DoesNotWrap) {
 class ZztaVersionTest : public ::testing::Test {};
 
 TEST_F(ZztaVersionTest, MajorMinorPatch_Correct) {
-    EXPECT_EQ(kSwMajorVersion,2U); EXPECT_EQ(kSwMinorVersion,0U); EXPECT_EQ(kSwPatchVersion,1U);
+    EXPECT_EQ(kSwMajorVersion,2U); EXPECT_EQ(kSwMinorVersion,1U); EXPECT_EQ(kSwPatchVersion,2U);
 }
 TEST_F(ZztaVersionTest, VersionWord_PackedCorrectly) {
-    EXPECT_EQ(kVersionWord,0x00020001U);
+    EXPECT_EQ(kVersionWord,0x00020102U);
 }
 TEST_F(ZztaVersionTest, VersionString_NonEmpty) {
     EXPECT_GT(sizeof(kVersionString),1U); EXPECT_NE(kVersionString[0],'\0');
 }
-ZZTA_CHECK_VERSION(2,0,1); // compile-time macro test
+ZZTA_CHECK_VERSION(2,1,2); // compile-time macro test
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 7. Integration: multi-slot concurrent sessions

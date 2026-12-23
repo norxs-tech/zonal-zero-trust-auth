@@ -58,12 +58,7 @@ TlmStatus TokenLifecycleManager::RegisterToken(
 {
     // ── Parameter validation ──────────────────────────────────────────────────
     // Reject an all-zero client_id as it is the sentinel value for an empty slot.
-    volatile uint8_t id_check{0U};
-    for (std::size_t i{0U}; i < kClientIdLen; ++i)
-    {
-        id_check = static_cast<uint8_t>(id_check | token.client_id[i]);
-    }
-    if (id_check == 0U)
+    if (IsZeroId(token.client_id))
     {
         return TlmStatus::kInvalidParam;
     }
@@ -275,6 +270,20 @@ bool TokenLifecycleManager::IsLockedOut(const ClientId& client_id) const noexcep
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// IsZeroId (private)
+// ─────────────────────────────────────────────────────────────────────────────
+
+bool TokenLifecycleManager::IsZeroId(const ClientId& client_id) noexcept
+{
+    volatile uint8_t id_check{0U};
+    for (std::size_t i{0U}; i < kClientIdLen; ++i)
+    {
+        id_check = static_cast<uint8_t>(id_check | client_id[i]);
+    }
+    return (id_check == 0U);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // FindSlotByClientId (private)
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -282,6 +291,13 @@ bool TokenLifecycleManager::FindSlotByClientId(
     const ClientId& client_id,
     std::size_t&    idx_out) const noexcept
 {
+    // An empty slot holds an identifier of zeros. It belongs to nobody: a report about
+    // such a client must not count against the slot or lock it out.
+    if (IsZeroId(client_id))
+    {
+        return false;
+    }
+
     for (std::size_t i{0U}; i < kMaxActiveSessions; ++i)
     {
         volatile uint8_t diff{0U};

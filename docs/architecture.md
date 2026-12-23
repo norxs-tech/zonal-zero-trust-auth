@@ -1,9 +1,9 @@
 # Architecture: norxs zonal-zero-trust-authenticator
 
 **Document ID:** ZZTA-ARCH-001
-**Revision:** 2.0.1
-**Date:** 2026-12-22
-**Project:** zonal-zero-trust-authenticator v2.0.1
+**Revision:** 2.1.2
+**Date:** 2026-12-24
+**Project:** zonal-zero-trust-authenticator v2.1.2
 **(c) 2026 norxs Technology LLC. All rights reserved.**
 
 ## 1. Design Principles
@@ -85,7 +85,9 @@ Holds up to `kMaxActiveSessions` (8) sessions and the order in which they were r
 - `EvaluateTokenExpiry()` ends all sessions that are too old. The age is computed in
   unsigned arithmetic; a clock that runs backwards ends the sessions.
 - `RevokeToken(client_id, is_anomaly)` ends a session at once. With `is_anomaly` it counts;
-  at `kMaxAnomalyCount` (3) the client is locked out until the next power cycle.
+  at `kMaxAnomalyCount` (3) the client is locked out until the next power cycle. An
+  all-zero identifier marks an empty slot and belongs to no client: the result is
+  `kNotFound`, and nothing is counted.
 
 ### 2.4 SomeIpAdaptor
 

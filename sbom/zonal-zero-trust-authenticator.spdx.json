@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "zonal-zero-trust-authenticator-2.0.1",
-  "documentNamespace": "https://norxs.com/spdx/zonal-zero-trust-authenticator-2.0.1",
+  "name": "zonal-zero-trust-authenticator-2.1.2",
+  "documentNamespace": "https://norxs.com/spdx/zonal-zero-trust-authenticator-2.1.2",
   "creationInfo": {
-    "created": "2026-12-22T13:58:58Z",
+    "created": "2026-12-23T23:49:18Z",
     "creators": [
       "Organization: norxs Technology LLC",
       "Tool: tools/generate_sbom.py"
@@ -26,12 +26,12 @@
     {
       "name": "zzta_core",
       "SPDXID": "SPDXRef-Package-zzta-core",
-      "versionInfo": "2.0.1",
+      "versionInfo": "2.1.2",
       "supplier": "Organization: norxs Technology LLC",
       "downloadLocation": "https://github.com/norxs-tech/zonal-zero-trust-auth",
       "filesAnalyzed": true,
       "packageVerificationCode": {
-        "packageVerificationCodeValue": "07838ae3f47f37e5b81fe533148b8cd0fd1a1017"
+        "packageVerificationCodeValue": "8dba7e5f6e29a530b3eacb46ec6d9738a97758e9"
       },
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
       "licenseDeclared": "LicenseRef-norxs-RI-1.0",
@@ -75,11 +75,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "823aa11ddaf3d3e12a84f4739e8a2e6243fb6e84"
+          "checksumValue": "074a0a1f0cda420829dacf99ac604f2765b92a1d"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "4c72d64a943e18f80b0125cfaa134ed1450d1b39fed308c7fdda6f47fff12753"
+          "checksumValue": "65227d637402d79618ec80ad682a90bb25ab4a4ebfedb8b8638dfc75de295655"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -139,11 +139,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "c80e51c3fbf827ed0a0d965cf831f20f90ffb2c6"
+          "checksumValue": "63c2a2dc9d6da5f7d05d347d373c5d215d261798"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "d92a6be949cebb25081e48b281dd5bdc4b42adfa95785ce95309634939dfea0e"
+          "checksumValue": "95c0b6df35ef284ff5fbcb8466e59f6cbedeaf8b10af4122ec1af999533d8769"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -155,11 +155,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "ca5fbbefdf648d51ccf60fbe295e357c7cdcc897"
+          "checksumValue": "1285baa9c7acfb4b61b194ce0e8734d11ac85a9b"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "c2f62a52851dabd3b9573efd9b406517254a9486ed0159a6e0ce05ee62675c1b"
+          "checksumValue": "0e885eb4d6a5aadd7c257383cf1705e84feeab0c6ae3dcd9e49b238eec789a1d"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -219,11 +219,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "b4d61ac66966ad8c7beccf554f7dab7dcbd5825c"
+          "checksumValue": "b3df1f859776ec8c990defaa02ed7eb34a2824a4"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "2dde678b6ab3731ca2a6a20dbf1de60e6aa9bc4f101134a0033abeb8780c3d6e"
+          "checksumValue": "545c00cae5a65fe31c7e5c61e29161bc22ed750e0f97c471f6459ec7acac4c60"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",

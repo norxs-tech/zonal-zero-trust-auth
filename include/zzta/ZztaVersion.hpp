@@ -47,10 +47,10 @@ static constexpr uint16_t kModuleId{0x0101U};
 static constexpr uint8_t kSwMajorVersion{2U};
 
 /** @brief Software minor version. New backward-compatible features increment this. */
-static constexpr uint8_t kSwMinorVersion{0U};
+static constexpr uint8_t kSwMinorVersion{1U};
 
 /** @brief Software patch version. Bug fixes only; no API change. */
-static constexpr uint8_t kSwPatchVersion{1U};
+static constexpr uint8_t kSwPatchVersion{2U};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Packed version word: 0x00MMNNPP (Major.Minor.Patch in bytes 2-1-0)
@@ -78,12 +78,12 @@ static constexpr uint32_t kVersionWord{
 // Human-readable version string (NUL-terminated, .rodata)
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** @brief NUL-terminated ASCII version string, e.g. "zzta/2.0.1". */
-static constexpr char kVersionString[] = "zzta/2.0.1";
+/** @brief NUL-terminated ASCII version string, e.g. "zzta/2.1.2". */
+static constexpr char kVersionString[] = "zzta/2.1.2";
 
 /** @brief Full component identification string including vendor. */
 static constexpr char kComponentString[] =
-    "norxs zonal-zero-trust-authenticator v2.0.1 "
+    "norxs zonal-zero-trust-authenticator v2.1.2 "
     "(c) 2026 norxs Technology LLC";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ static constexpr char kComponentString[] =
 //
 // Example usage in the crypto provider of an integration:
 //   #include "zzta/ZztaVersion.hpp"
-//   ZZTA_CHECK_VERSION(2, 0, 1)   // Asserts that ZZTA is exactly v2.0.1
+//   ZZTA_CHECK_VERSION(2, 1, 2)   // Asserts that ZZTA is exactly v2.1.2
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
