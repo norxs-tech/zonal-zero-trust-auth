@@ -115,6 +115,39 @@ static SpdmStatus DoFullHandshake(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Access to private members, for faults that no caller can cause. The arguments of an
+// explicit instantiation are exempt from access control (C++14, [temp.explicit]).
+// ─────────────────────────────────────────────────────────────────────────────
+template <typename Tag, typename Tag::Type member>
+struct ExposeMember {
+    friend typename Tag::Type MemberOf(Tag) noexcept { return member; }
+};
+
+struct SessionTable {
+    using Type = std::array<TokenSlot,kMaxActiveSessions> TokenLifecycleManager::*;
+    friend Type MemberOf(SessionTable) noexcept;
+};
+template struct ExposeMember<SessionTable,&TokenLifecycleManager::session_table_>;
+
+struct SlotRecords {
+    using Type = std::array<ZoneSlotRecord,kMaxZoneSlots> SomeIpAdaptor::*;
+    friend Type MemberOf(SlotRecords) noexcept;
+};
+template struct ExposeMember<SlotRecords,&SomeIpAdaptor::slot_records_>;
+
+struct Sessions {
+    using Type = TokenLifecycleManager SomeIpAdaptor::*;
+    friend Type MemberOf(Sessions) noexcept;
+};
+template struct ExposeMember<Sessions,&SomeIpAdaptor::tlm_>;
+
+struct FailedHandshakes {
+    using Type = uint32_t SomeIpAdaptor::*;
+    friend Type MemberOf(FailedHandshakes) noexcept;
+};
+template struct ExposeMember<FailedHandshakes,&SomeIpAdaptor::failed_handshakes_>;
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 1. SoftwareCryptoProvider
 // ─────────────────────────────────────────────────────────────────────────────
 class SoftwareCryptoProviderTest : public ::testing::Test {
@@ -135,6 +168,12 @@ TEST_F(SoftwareCryptoProviderTest, GenerateRandomNonce_TwoCallsDiffer) {
     static_cast<void>(provider_.GenerateRandomNonce(a));
     static_cast<void>(provider_.GenerateRandomNonce(b));
     EXPECT_NE(a, b);
+}
+TEST_F(SoftwareCryptoProviderTest, GenerateRandomNonce_SeedZeroStillGivesNumbers) {
+    // A shift register that starts with 0 would stay at 0.
+    SoftwareCryptoProvider zero{0U}; Nonce n{}; n.fill(0U);
+    ASSERT_EQ(zero.GenerateRandomNonce(n),CryptoStatus::kOk);
+    EXPECT_NE(n,Nonce{});
 }
 TEST_F(SoftwareCryptoProviderTest, ComputeSha256_NullReturnsInvalidParam) {
     Sha256Digest d{}; EXPECT_EQ(provider_.ComputeSha256(nullptr,4U,d),CryptoStatus::kInvalidParam);
@@ -495,6 +534,41 @@ TEST_F(TokenLifecycleManagerTest, AnomalyCount_StaysWithTheClient) {
     EXPECT_TRUE(tlm_.IsLockedOut(kTestClientId));
     EXPECT_FALSE(tlm_.IsLockedOut(kTestClientId2));
 }
+TEST_F(TokenLifecycleManagerTest, AnomalyCount_StopsAtItsLargestValue) {
+    // Without the limit the count of a client that is locked out would start again at 0.
+    ASSERT_EQ(tlm_.RegisterToken(MakeToken(kTestClientId),kNow),TlmStatus::kOk);
+    const TokenSlot& slot{(tlm_.*MemberOf(SessionTable{}))[0]};
+    for (uint32_t i{1U};i<=300U;++i) {
+        ASSERT_EQ(tlm_.RevokeToken(kTestClientId,true),TlmStatus::kOk);
+        ASSERT_EQ(slot.anomaly_count,(i<0xFFU) ? i : 0xFFU);
+        ASSERT_EQ(tlm_.IsLockedOut(kTestClientId),i>=kMaxAnomalyCount);
+    }
+}
+TEST_F(TokenLifecycleManagerTest, AnomalyCount_IsLostForOneAbsentClientAtMost) {
+    // No slot is without a history: a new client takes the first one of the absent clients.
+    std::array<ClientId,kMaxActiveSessions> ids{};
+    for (std::size_t i{0U};i<kMaxActiveSessions;++i) {
+        ids[i][0]=static_cast<uint8_t>(i+1U);
+        ASSERT_EQ(tlm_.RegisterToken(MakeToken(ids[i]),kNow),TlmStatus::kOk);
+    }
+    for (const std::size_t absent : {2U,5U}) {
+        ASSERT_EQ(tlm_.RevokeToken(ids[absent],true),TlmStatus::kOk);
+        ASSERT_EQ(tlm_.RevokeToken(ids[absent],true),TlmStatus::kOk);
+    }
+    ClientId other{}; other[0]=0xEEU;
+    ASSERT_EQ(tlm_.RegisterToken(MakeToken(other),kNow),TlmStatus::kOk);
+    EXPECT_EQ(tlm_.RevokeToken(ids[2],true),TlmStatus::kNotFound);
+    ASSERT_EQ(tlm_.RevokeToken(ids[5],true),TlmStatus::kOk);
+    EXPECT_TRUE(tlm_.IsLockedOut(ids[5]));
+    EXPECT_FALSE(tlm_.IsLockedOut(other));
+}
+TEST_F(TokenLifecycleManagerTest, ValidateToken_LockedOut_GivesNoKey) {
+    SessionKey k{}; k.fill(0xFFU);
+    ASSERT_EQ(tlm_.RegisterToken(MakeToken(kTestClientId),kNow),TlmStatus::kOk);
+    for (uint8_t i{0U};i<kMaxAnomalyCount;++i) { static_cast<void>(tlm_.RevokeToken(kTestClientId,true)); }
+    EXPECT_EQ(tlm_.ValidateToken(kTestClientId,kNow,&k),TlmStatus::kLockedOut);
+    EXPECT_EQ(k[0],0xFFU);
+}
 TEST_F(TokenLifecycleManagerTest, AllSlotsLockedOut_ReturnsTableFull) {
     for (std::size_t i{0U};i<kMaxActiveSessions;++i) {
         ClientId id{}; id[0]=static_cast<uint8_t>(i+1U);
@@ -558,6 +632,22 @@ public:
     [[nodiscard]] CryptoStatus DeriveSessionKey(const Nonce&,const ClientId&,SessionKey&) noexcept override { return CryptoStatus::kHwFault; }
 };
 
+/// Works like the software provider, except for the chosen function.
+class PartlyFaultyProvider final : public CryptoPlatformInterface {
+public:
+    [[nodiscard]] CryptoStatus GenerateRandomNonce(Nonce& out) noexcept override { return good.GenerateRandomNonce(out); }
+    [[nodiscard]] CryptoStatus ComputeSha256(const uint8_t* p,std::size_t n,Sha256Digest& d) noexcept override { return good.ComputeSha256(p,n,d); }
+    [[nodiscard]] CryptoStatus VerifyEccSignature(const Sha256Digest& d,const CryptoSignature& s,const EccPublicKey& k) noexcept override {
+        return verify_fails ? CryptoStatus::kHwFault : good.VerifyEccSignature(d,s,k);
+    }
+    [[nodiscard]] CryptoStatus DeriveSessionKey(const Nonce& n,const ClientId& c,SessionKey& k) noexcept override {
+        return derive_fails ? CryptoStatus::kHwFault : good.DeriveSessionKey(n,c,k);
+    }
+    SoftwareCryptoProvider good{0xDEADBEEFU};
+    bool verify_fails{false};
+    bool derive_fails{false};
+};
+
 class FaultInjectionTest : public ::testing::Test {};
 
 TEST_F(FaultInjectionTest, RngFault_ProcessAuthRequest_ReturnsCryptoError) {
@@ -571,6 +661,27 @@ TEST_F(FaultInjectionTest, Sha256Fault_ProcessAuthResponse_ReturnsCryptoError) {
     SpdmAuthResponse resp{}; resp.client_id=kTestClientId; resp.signature.fill(0U);
     SpdmSessionToken tok{};
     EXPECT_EQ(e.ProcessAuthResponse(resp,tok),SpdmStatus::kCryptoError);
+    EXPECT_EQ(e.GetState(),SpdmProtocolEngine::State::kRevoked);
+}
+TEST_F(FaultInjectionTest, FaultOfTheVerificationOrTheKeyDerivation_EndsTheHandshake) {
+    for (bool PartlyFaultyProvider::*const fault : {&PartlyFaultyProvider::verify_fails,&PartlyFaultyProvider::derive_fails}) {
+        PartlyFaultyProvider p{}; SpdmProtocolEngine e{p,kTestPeerTable,2U};
+        SpdmSessionToken tok{};
+        ASSERT_EQ(DoFullHandshake(e,p.good,kTestClientId,tok),SpdmStatus::kOk);
+        e.Reset(); tok=SpdmSessionToken{}; p.*fault=true;
+        EXPECT_EQ(DoFullHandshake(e,p.good,kTestClientId,tok),SpdmStatus::kCryptoError);
+        EXPECT_EQ(e.GetState(),SpdmProtocolEngine::State::kRevoked);
+        EXPECT_EQ(tok.session_key,SessionKey{});
+    }
+}
+TEST_F(FaultInjectionTest, PeerRemovedDuringTheHandshake_SignatureInvalid) {
+    std::array<KnownPeerEntry,1U> table{{ { kTestClientId, kMockPublicKey } }};
+    SoftwareCryptoProvider p{}; SpdmProtocolEngine e{p,table.data(),table.size()};
+    ASSERT_EQ(e.ProcessAuthRequest(MakeAuthRequest(kTestClientId)),SpdmStatus::kOk);
+    const SpdmAuthResponse resp{MakeValidAuthResponse(p,kTestClientId,e.GetPendingChallenge())};
+    table[0].client_id=kTestClientId2;
+    SpdmSessionToken tok{};
+    EXPECT_EQ(e.ProcessAuthResponse(resp,tok),SpdmStatus::kSignatureInvalid);
     EXPECT_EQ(e.GetState(),SpdmProtocolEngine::State::kRevoked);
 }
 TEST_F(FaultInjectionTest, KeyZeroedAfterRevoke_NotReturnedByValidate) {
@@ -830,6 +941,64 @@ TEST_F(SomeIpAdaptorTest, OnAuthResponse_BadSignature_ProtocolError) {
     std::memcpy(ab.data(),&resp,sizeof(resp));
     EXPECT_EQ(adaptor_.OnAuthResponse(ab.data(),ab.size(),kNow),
               AdaptorStatus::kProtocolError);
+}
+
+TEST_F(SomeIpAdaptorTest, PeerCountAboveTheLimit_IsNotReadBeyondTheTable) {
+    // The table has kMaxKnownPeers entries. AddressSanitizer finds an access behind it.
+    std::array<KnownPeerEntry,kMaxKnownPeers> table{};
+    for (std::size_t i{0U};i<table.size();++i) { table[i].client_id[0]=static_cast<uint8_t>(i+1U); }
+    SomeIpAdaptor adaptor{provider_,table.data(),1000U,&MockTxCb,nullptr};
+    EXPECT_EQ(adaptor.OnPeerOffered(kUnknownClientId),AdaptorStatus::kUnknownPeer);
+    for (const KnownPeerEntry& peer : table) {
+        EXPECT_EQ(adaptor.OnPeerOffered(peer.client_id),AdaptorStatus::kOk);
+        const SpdmAuthRequest req{MakeAuthRequest(peer.client_id)};
+        std::array<uint8_t,sizeof(SpdmAuthRequest)> b{};
+        std::memcpy(b.data(),&req,sizeof(req));
+        g_tx.called=false;
+        EXPECT_EQ(adaptor.OnAuthRequest(b.data(),b.size()),AdaptorStatus::kOk);
+        EXPECT_TRUE(g_tx.called); EXPECT_EQ(g_tx.dest,peer.client_id);
+    }
+}
+TEST_F(SomeIpAdaptorTest, NoPeerTable_NobodyIsKnown) {
+    SomeIpAdaptor adaptor{provider_,nullptr,2U,&MockTxCb,nullptr};
+    EXPECT_EQ(adaptor.OnPeerOffered(kTestClientId),AdaptorStatus::kUnknownPeer);
+}
+TEST_F(SomeIpAdaptorTest, ForeignEntriesInAllSlots_SlotExhausted) {
+    // Offers cannot cause this: there are as many slots as entries in the peer table.
+    for (ZoneSlotRecord& record : adaptor_.*MemberOf(SlotRecords{})) {
+        record.client_id=kUnknownClientId; record.is_occupied=true;
+    }
+    EXPECT_EQ(adaptor_.OnPeerOffered(kTestClientId),AdaptorStatus::kSlotExhausted);
+}
+TEST_F(SomeIpAdaptorTest, SessionRefusedAfterAValidResponse_EndsTheHandshake) {
+    // The adaptor stops the handshake together with a lockout. Here the table changes alone.
+    TokenLifecycleManager& sessions{adaptor_.*MemberOf(Sessions{})};
+    const auto lock_out=[&sessions](const ClientId& id) {
+        SpdmSessionToken t{}; t.client_id=id;
+        static_cast<void>(sessions.RegisterToken(t,kNow));
+        for (uint8_t i{0U};i<kMaxAnomalyCount;++i) { static_cast<void>(sessions.RevokeToken(id,true)); }
+        EXPECT_TRUE(sessions.IsLockedOut(id));
+    };
+    ASSERT_EQ(adaptor_.OnPeerOffered(kTestClientId),AdaptorStatus::kOk);
+    ASSERT_EQ(Request(kTestClientId),AdaptorStatus::kOk);
+    lock_out(kTestClientId);
+    EXPECT_EQ(Respond(kTestClientId,kNow),AdaptorStatus::kLockedOut);
+    // Every other slot is locked out as well: no room for a second node.
+    ASSERT_EQ(adaptor_.OnPeerOffered(kTestClientId2),AdaptorStatus::kOk);
+    ASSERT_EQ(Request(kTestClientId2),AdaptorStatus::kOk);
+    for (std::size_t i{1U};i<kMaxActiveSessions;++i) {
+        ClientId id{}; id[0]=static_cast<uint8_t>(0xF0U+i); lock_out(id);
+    }
+    EXPECT_EQ(Respond(kTestClientId2,kNow),AdaptorStatus::kSessionError);
+    EXPECT_EQ(adaptor_.GetActiveSessionCount(),0U);
+}
+TEST_F(SomeIpAdaptorTest, CountOfFailedHandshakes_DoesNotWrap) {
+    adaptor_.*MemberOf(FailedHandshakes{})=0xFFFFFFFEU;
+    ASSERT_EQ(adaptor_.OnPeerOffered(kTestClientId),AdaptorStatus::kOk);
+    for (uint8_t i{0U};i<3U;++i) {
+        EXPECT_EQ(Respond(kTestClientId,kNow),AdaptorStatus::kProtocolError);
+        EXPECT_EQ(adaptor_.GetFailedHandshakeCount(),0xFFFFFFFFU);
+    }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

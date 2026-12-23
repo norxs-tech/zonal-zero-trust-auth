@@ -38,8 +38,9 @@ listed under [Status and limitations](#status-and-limitations).
 
 | Check | Result (host build) |
 |-------|--------|
-| Unit and integration tests (GoogleTest, ASan and UBSan) | **99 of 99 passed** |
-| Line / function / branch coverage | **97.8 % / 100 % / 92.6 %** (gcovr) |
+| Unit and integration tests (GoogleTest, ASan and UBSan) | **110 of 110 passed** |
+| Line / function / branch coverage | **99.8 % / 100 % / 99.6 %** (gcovr) |
+| MC/DC | **12 of 12** conditions in decisions with several conditions; of the decisions with one condition, 109 of 110 have been true and false. The [coverage record](docs/COVERAGE_RECORD.md) gives the reason for the other one |
 | SHA-256 and HKDF | example values of FIPS 180-4 and an independently computed HKDF value |
 | cppcheck (`--enable=all`) | 0 findings, 3 inline suppressions with reasons |
 | Cortex-M7, GCC 12.2, `-Os` | 8,060 bytes without crypto provider; largest stack frame 192 bytes |
@@ -105,10 +106,9 @@ sequenceDiagram
   in progress. Rate limiting and switch rules (port, VLAN, MAC address) belong in front of
   this component.
 - **Threads.** The classes are not thread-safe. The integration serialises the calls.
-- Coverage is measured as line, function and branch coverage. MC/DC has not been
-  measured. The analyses in `docs/` cover this component as a generic element; they do
-  not replace the analyses of a vehicle project. There is no safety case and no
-  certification for this code.
+- Coverage and MC/DC are measured on the host with tools that are not qualified. The analyses
+  in `docs/` cover this component as a generic element; they do not replace the analyses of a
+  vehicle project. There is no safety case and no certification for this code.
 
 ## Build and test
 
@@ -174,6 +174,7 @@ The full guide is in the [architecture document](docs/architecture.md), section 
 | [Hazard analysis](docs/HARA_zonal_zero_trust.md) | ISO 26262-3 |
 | [Traceability](docs/TRACEABILITY.md) | Threat, code and test |
 | [Test report](docs/TEST_REPORT.md) | Tests, coverage, static analysis |
+| [Coverage record](docs/COVERAGE_RECORD.md) | MC/DC, open decision and its reason |
 | [Compliance](docs/COMPLIANCE.md) | ISO/IEC 5230, ISO/IEC 18974, NIST CSF 2.0 |
 | [Changelog](CHANGELOG.md) | Changes of every version |
 

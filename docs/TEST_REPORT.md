@@ -2,28 +2,29 @@
 
 **Document ID:** ZZTA-VTR-001
 **Revision:** 2.0.1
-**Date:** 2026-12-22
+**Date:** 2026-12-23
 **Project:** zonal-zero-trust-authenticator v2.0.1
 **Related:** ZZTA-TARA-001 · ZZTA-HARA-001 · ZZTA-RTM-001
 **(c) 2026 norxs Technology LLC. All rights reserved.**
 
 ## 1. Environment
 
-The figures of this report were measured on a Linux host (AArch64) with GCC 12.2,
-GoogleTest 1.17.0, gcovr 5.2 and cppcheck 2.10. CI repeats the checks on Ubuntu 24.04 with
-GCC 13, Clang 18 and GoogleTest 1.14.0 for every push.
+Tests and coverage were measured on Ubuntu 24.04 (x86-64) with GCC 13.3, Clang 18, GoogleTest
+1.14.0 and gcovr 7.0, MC/DC with GCC 14.2. The static checks and the target builds were run on a
+Linux host (AArch64) with GCC 12.2 and cppcheck 2.10. CI repeats all of them on Ubuntu 24.04 for
+every push.
 
 ## 2. Tests
 
-**99 of 99 passed**, with AddressSanitizer and UndefinedBehaviorSanitizer, no reports.
+**110 of 110 passed**, with AddressSanitizer and UndefinedBehaviorSanitizer, no reports.
 
 | Suite | Cases | Content |
 |-------|------:|---------|
-| `SoftwareCryptoProviderTest` | 18 | SHA-256 against two example values of FIPS 180-4, HKDF against an independently computed value, invalid parameters, changed signature, wrong key |
+| `SoftwareCryptoProviderTest` | 19 | SHA-256 against two example values of FIPS 180-4, HKDF against an independently computed value, invalid parameters, changed signature, wrong key |
 | `SpdmProtocolEngineTest` | 19 | States and transitions, version, unknown node, repeated request, wrong identifier, invalid signature, new handshake after reset |
-| `TokenLifecycleManagerTest` | 24 | Registration, renewal, expiry, clock running backwards, revocation, lockout, full table, ring buffer |
-| `SomeIpAdaptorTest` | 27 | Hooks, frame length, forged offers and responses, lost challenge, replay, renewal without a gap, lockout after reported anomalies |
-| `FaultInjectionTest` | 4 | Errors of the crypto provider, key no longer returned after revocation |
+| `TokenLifecycleManagerTest` | 27 | Registration, renewal, expiry, clock running backwards, revocation, lockout, limit of the anomaly count, full table, ring buffer |
+| `SomeIpAdaptorTest` | 32 | Hooks, frame length, size of the peer table, forged offers and responses, lost challenge, replay, renewal without a gap, lockout after reported anomalies, faults in the tables |
+| `FaultInjectionTest` | 6 | Errors of the crypto provider in every step, node removed during the handshake, key no longer returned after revocation |
 | `ZztaVersionTest` | 3 | Version constants |
 | `IntegrationTest` | 4 | Two sessions, separate keys, separate revocation, full cycle with expiry |
 
@@ -36,25 +37,28 @@ ctest --test-dir build --output-on-failure
 
 ## 3. Coverage
 
-gcovr over `src/` and `include/`, option `--exclude-unreachable-branches`.
+gcovr over `src/` and `include/`, option `--exclude-unreachable-branches`; MC/DC with
+`tools/check_mcdc.py`.
 
 | Metric | Measured | Limit in CI |
 |--------|---------:|-----:|
-| Lines | **97.8 %** (544 of 556) | 90 % |
+| Lines | **99.8 %** (555 of 556) | 90 % |
 | Functions | **100 %** (62 of 62) | |
-| Branches | **92.6 %** (226 of 244) | 85 % |
+| Branches | **99.6 %** (243 of 244) | 85 % |
+| MC/DC, decisions with several conditions | **12 of 12** conditions | all |
+| Decisions with one condition, true and false | **109 of 110** | all but the listed one |
 
 | File | Lines | Covered |
 |------|------:|--------:|
 | `src/CryptoPlatformInterface.cpp` | 131 | 131 |
-| `src/SpdmProtocolEngine.cpp` | 109 | 105 |
-| `src/TokenLifecycleManager.cpp` | 139 | 138 |
-| `src/SomeIpAdaptor.cpp` | 134 | 127 |
+| `src/SpdmProtocolEngine.cpp` | 109 | 109 |
+| `src/TokenLifecycleManager.cpp` | 139 | 139 |
+| `src/SomeIpAdaptor.cpp` | 134 | 133 |
 | Headers | 43 | 43 |
 
-The 12 lines that are not covered are error exits that a valid configuration does not
-reach, for example no free slot although the peer table is not larger than the number of
-slots. MC/DC has not been measured.
+The line that is not covered is a second check for a lockout. The
+[coverage record](COVERAGE_RECORD.md) gives the reason and lists the cases that need fault
+injection.
 
 ## 4. Static Checks
 

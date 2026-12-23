@@ -3,6 +3,16 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- 11 tests, among them the limit of the anomaly count (the condition that did not have MC/DC), a peer
+  count above the size of the table, faults of the crypto provider in every step, and a session table
+  that refuses a client after a valid response.
+- `tools/check_mcdc.py` and the CI job `mcdc`: MC/DC with GCC 14, open decisions in
+  `docs/COVERAGE_RECORD.md`.
+
 ## [2.0.1] - 2026-12-22
 
 - Documents and comments revised, drawing of the structure added. The behaviour is unchanged.
